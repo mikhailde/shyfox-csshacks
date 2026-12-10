@@ -1,5 +1,5 @@
-ShyFox/
-firefox-csshacks/
-build/
+/ShyFox/
+/firefox-csshacks/
+/build/
 .DS_Store
 *.bak
