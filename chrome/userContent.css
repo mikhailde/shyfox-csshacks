@@ -2,18 +2,17 @@
    ShyFox Content Styles (Firefox 161+)
    ========================================================================== */
 
+@import url("ShyFox/shy-variables.css");
 @import url("ShyFox/content/shy-new-tab.css");
 @import url("ShyFox/content/shy-sidebery.css");
 @import url("ShyFox/content/shy-about.css");
 @import url("ShyFox/content/shy-global-content.css");
-@import url("ShyFox/shy-variables.css");
 
 /* Fix primary button text/icon contrast on ShyFox #3584E4 accent in Firefox 161 */
 @-moz-document url-prefix("about:"), url-prefix("chrome:") {
-  :root, panel, dialog, window {
+  :root, dialog {
     --button-text-color-primary: #ffffff !important;
     --button-text-color-primary-hover: #ffffff !important;
     --button-text-color-primary-active: #ffffff !important;
-    --in-content-primary-button-text-color: #ffffff !important;
   }
 }
