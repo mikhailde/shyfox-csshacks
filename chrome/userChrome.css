@@ -29,7 +29,7 @@
    3. Firefox 161+ Compatibility & Integration Layer
    ========================================================================== */
 
-/* --- 3.1 Dynamic Theme Colors (light/dark fallback) --- */
+/* --- 3.1 Dynamic Theme Colors --- */
 :root {
   --bg-col: var(--lwt-accent-color, var(--toolbox-background-color, var(--toolbox-bgcolor, light-dark(#f0f0f4, #181825)))) !important;
   --tb-col: var(--toolbar-background-color, var(--toolbar-bgcolor, light-dark(#ffffff, #24273a))) !important;
@@ -48,7 +48,6 @@
 
 /* --- 3.2 Firefox 161 Sidebar DOM & Header --- */
 #sidebar-container,
-#sidebar-main,
 sidebar-main,
 #sidebar-launcher-splitter {
   display: none !important;
@@ -70,17 +69,12 @@ sidebar-main,
 
 #main-window:not([customizing]):has(
   #sidebar-box:not([hidden])[sidebarcommand*="_3c078156-979c-498b-8990-85f7987dd929_-sidebar-action"]
-) :is(#sidebar-header, #sidebar-panel-header) {
+) #sidebar-panel-header {
   display: none !important;
 }
 
-/* --- 3.3 Right Vertical Toolbar (#TabsToolbar) & Window Controls Base --- */
-#TabsToolbar:not([customizing]) {
-  visibility: visible !important;
-  display: flex !important;
-}
-
-#main-window :is(#nav-bar, #toolbar-menubar) > .titlebar-buttonbox-container {
+/* --- 3.3 Window Controls Placement in #TabsToolbar --- */
+#nav-bar > .titlebar-buttonbox-container {
   display: none !important;
 }
 
@@ -91,31 +85,6 @@ sidebar-main,
 
 .titlebar-button {
   flex-grow: 0 !important;
-}
-
-#main-window[titlepreface*="​"]:not([customizing], [titlepreface*="‍"]):has(
-  #TabsToolbar:hover:not(:has(.titlebar-buttonbox-container:hover)),
-  #TabsToolbar-customization-target:hover
-) {
-  #TabsToolbar,
-  #PanelUI-menu-button,
-  #unified-extensions-button {
-    right: calc(var(--right-margin) + var(--margin)) !important;
-    & > *:not(.titlebar-buttonbox-container),
-    #TabsToolbar-customization-target > * { opacity: 1 !important; }
-  }
-  #TabsToolbar {
-    width: calc(var(--toolbar-button-wdt) + 4px) !important;
-    padding-right: 0px !important;
-    background-color: var(--tb-col) !important;
-    border: var(--outline) !important;
-    outline: var(--shadow) !important;
-    &::after { opacity: 0 !important; }
-  }
-  #PanelUI-menu-button,
-  #unified-extensions-button {
-    margin-right: 2px !important;
-  }
 }
 
 /* --- 3.4 Firefox 161 Top-Layer Popover API (:popover-open) & Floating Search --- */
@@ -225,7 +194,6 @@ body,
 /* --- 3.6 Bookmarks Collapse & Navbar/Sidebar Spacing --- */
 #PersonalToolbar:is([collapsed="true"], [collapsed=""]) {
   display: none !important;
-  visibility: collapse !important;
 }
 
 #main-window[titlepreface*="᠎"][titlepreface*="‌"]:not([customizing]):has(
@@ -258,22 +226,16 @@ body,
   }
 }
 
-#appMenu-zoom-controls::before,
-#appMenu-zoom-controls2::before {
+#appMenu-zoom-controls::before {
   content: "" !important;
 }
 
 /* --- 3.8 Clean Panel Hide Transitions & Nova/Revamp Border Stripping --- */
-:root[sizemode="normal"] {
-  border-top: none !important;
-}
-
 #navigator-toolbox {
   border-bottom: none !important;
 }
 
 #main-window:has(#sidebar-box:not([hidden])[sidebarcommand*="_3c078156-979c-498b-8990-85f7987dd929_-sidebar-action"]) #sidebar {
-  border: none !important;
   outline: none !important;
   box-shadow: none !important;
 }
@@ -291,18 +253,6 @@ body,
 #sidebar-box,
 #PersonalToolbar {
   padding: 0 !important;
-}
-
-#main-window:is([titlepreface*="᠎"], [titlepreface*="‍"]):not([customizing]):not(
-  :not([titlepreface*="‍"]):has(
-    #sidebar-box:hover,
-    #sidebar-box:focus-within,
-    #PersonalToolbar:hover,
-    #PersonalToolbar *:not(#firefox-view-button)[open],
-    #sidebar-switcher-target[aria-expanded="true"]
-  )
-) :is(#sidebar-box, #PersonalToolbar) {
-  background-color: transparent !important;
 }
 
 /* --- 3.9 Window Controls Hiding & 3-Dot Pop-Out Capsule --- */
@@ -330,7 +280,6 @@ body,
         width: 52px !important;
         height: var(--margin) !important;
         padding: 0 !important;
-        margin: 0 !important;
         opacity: 1 !important;
         overflow: visible !important;
         transition: none !important;
@@ -381,9 +330,6 @@ body,
         -moz-window-dragging: no-drag !important;
       }
       .titlebar-button > .toolbarbutton-icon {
-        width: 22px !important;
-        height: 22px !important;
-        padding: 4px !important;
         border-radius: 100% !important;
       }
     }
@@ -397,7 +343,6 @@ body,
         width: 52px !important;
         height: var(--margin) !important;
         padding: 0 !important;
-        margin: 0 !important;
         opacity: 1 !important;
         overflow: visible !important;
         transition: none !important;
@@ -448,9 +393,6 @@ body,
         -moz-window-dragging: no-drag !important;
       }
       .titlebar-button > .toolbarbutton-icon {
-        width: 22px !important;
-        height: 22px !important;
-        padding: 4px !important;
         border-radius: 100% !important;
       }
     }
