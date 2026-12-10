@@ -4,6 +4,14 @@ Port of [Naezr/ShyFox](https://github.com/Naezr/ShyFox) on top of [MrOtherGuy/fi
 
 Original ShyFox is unmaintained and broke in recent Firefox releases due to Nova UI, Popover API, `-moz-pref`, and window control changes. This repo rebuilds the layout using maintained `firefox-csshacks` modules with Firefox 161 compatibility fixes.
 
+## Screenshots
+
+![Pinned panels on New Tab](assets/overview.png)
+
+| Auto-hide mode | Floating panels |
+| --- | --- |
+| ![All panels hidden](assets/autohide.png) | ![Floating sidebar and navbar](assets/floating.png) |
+
 ## Features
 
 - 3 independent panels: Sidebery and a compact bookmarks toolbar on the left, address bar on top, vertical `#TabsToolbar` with a 4xN extensions grid on the right
@@ -44,7 +52,7 @@ Open the extension preferences in `about:addons`:
 
 1. Enable `Allow multiple styles to be active together`.
 2. Optionally enable `Close popup after clicking toggle`.
-3. Enable the first 4 toggles, name them, and check `Initially enabled` for panels you want hidden on startup.
+3. Set `Status: Enabled` on Style 1 to Style 4, rename them if needed, and set `Default: Toggled` for panels you want hidden on startup.
 4. Click `Apply changes`.
 5. Assign shortcuts in `about:addons` -> gear icon -> Manage Extension Shortcuts:
 
@@ -103,6 +111,7 @@ Main flags are already set in `user.js`:
 
 ```
 .
+├── assets/                 # README screenshots
 ├── chrome/
 │   ├── chrome/             # Modules from MrOtherGuy/firefox-csshacks
 │   ├── ShyFox/             # Adapted ShyFox layout and content/
