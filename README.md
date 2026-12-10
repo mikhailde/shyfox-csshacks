@@ -1,72 +1,131 @@
-# ShyFox CSSHacks (Firefox 161+)
+# ShyFox CSSHacks
 
-Порт и адаптация темы [**ShyFox**](https://github.com/Naezr/ShyFox) на базе модулей [**MrOtherGuy/firefox-csshacks**](https://github.com/MrOtherGuy/firefox-csshacks) для актуальных версий **Firefox (161+ / Nova UI)**.
+Port of [Naezr/ShyFox](https://github.com/Naezr/ShyFox) on top of [MrOtherGuy/firefox-csshacks](https://github.com/MrOtherGuy/firefox-csshacks) for Firefox 161+.
 
-## Особенности сборки
+Original ShyFox is unmaintained and broke in recent Firefox releases due to Nova UI, Popover API, `-moz-pref`, and window control changes. This repo rebuilds the layout using maintained `firefox-csshacks` modules with Firefox 161 compatibility fixes.
 
-- **База из `MrOtherGuy/firefox-csshacks`:**
-  - UI (`chrome/chrome/`): `urlbar_centered_text`, `adjustable_ui_rounding`, `rounded_menupopups`, `compact_proton`, `iconized_main_menu`, `iconized_*_context_menu`.
-- **Адаптация 3-панельного интерфейса ShyFox под Firefox 161+:**
-  - Переход на актуальный CSS-синтаксис Firefox (`-moz-pref(...)`, `:not([chromehidden~="toolbar"])`, `[_moz-menuactive]`, `[collapsed]`, `[disabled]`, `[inFullscreen]`, `[inDOMFullscreen]`, `[open]`).
-  - Совместимость с новой разметкой боковой панели (`#sidebar-container`, `.sidebar-browser-stack`, `#sidebar-panel-header`) и Top-Layer Popover API (`#urlbar:popover-open`).
-  - Единая 4-сторонняя скруглённая обводка области контента (`.browserContainer`) без асимметрии Firefox Nova.
-  - Чистая анимация скрытия всех 3 панелей без остаточных рамок (`transition-property`).
-  - Кнопки управления окном перенесены в `#TabsToolbar`: при скрытых верхней и правой панелях в верхней рамке отображаются 3 аккуратные точки-индикатора, разворачивающиеся в полноразмерную капсулу при наведении.
-  - Исправлен контраст текста акцентных кнопок (`--button-text-color-primary: #ffffff`).
-  - Всплывающая по центру адресная строка (*Floating Search*) сделана опциональной и по умолчанию отключена (`shyfox.disable.floating.search = true`).
+## Features
 
-## Структура репозитория
+- 3 independent panels: Sidebery and a compact bookmarks toolbar on the left, address bar on top, vertical `#TabsToolbar` with a 4xN extensions grid on the right
+- auto-hide for any panel with thin border indicators and reveal on hover
+- window controls moved to `#TabsToolbar`, collapsing into 3 dots in the top border that expand into a `- □ ×` capsule on hover when both navbar and right toolbar are hidden
+- main menu and context menu icons powered by `firefox-csshacks` `iconized_*` modules
+- support for Firefox themes, Adaptive Tab Bar Color, private browsing border, and Catppuccin `light-dark()` fallback for the system theme
+- Clean Mode to hide the entire UI
 
-```text
+## Installation
+
+### 1. Extensions
+
+Install [Sidebery](https://addons.mozilla.org/firefox/addon/sidebery) and [Userchrome Toggle Extended](https://addons.mozilla.org/firefox/addon/userchrome-toggle-extended/).
+
+### 2. Profile files
+
+1. Open `about:support`, find "Profile Directory" and click "Open Directory".
+2. Close Firefox.
+3. Copy `chrome/` and `user.js` from this repo into your profile directory.
+
+On Linux you can symlink `chrome/` to update via `git pull`:
+
+```bash
+git clone https://github.com/mikhailde/shyfox-csshacks.git
+mv ~/.mozilla/firefox/<PROFILE>/chrome ~/.mozilla/firefox/<PROFILE>/chrome_backup 2>/dev/null || true
+ln -sfn "$(pwd)/shyfox-csshacks/chrome" ~/.mozilla/firefox/<PROFILE>/chrome
+cp shyfox-csshacks/user.js ~/.mozilla/firefox/<PROFILE>/user.js
+```
+
+### 3. Sidebery
+
+Open Sidebery with `Ctrl + B` and import `sidebery-settings.json` under Settings -> Help -> Import.
+
+### 4. Userchrome Toggle Extended
+
+Open the extension preferences in `about:addons`:
+
+1. Enable `Allow multiple styles to be active together`.
+2. Optionally enable `Close popup after clicking toggle`.
+3. Enable the first 4 toggles, name them, and check `Initially enabled` for panels you want hidden on startup.
+4. Click `Apply changes`.
+5. Assign shortcuts in `about:addons` -> gear icon -> Manage Extension Shortcuts:
+
+| # | Name | Panel | Shortcut |
+| --- | --- | --- | --- |
+| 1 | Hide Sidebar | Left panel with Sidebery and bookmarks | `Ctrl + Alt + A` |
+| 2 | Hide Toolbar | Right vertical toolbar | `Ctrl + Alt + D` |
+| 3 | Hide Navbar | Top address bar | `Ctrl + Alt + S` |
+| 4 | Clean Mode | Hide all UI without hover reveal | `Ctrl + Alt + X` |
+
+### 5. Toolbar layout
+
+Open Customize Toolbar:
+
+- move extra buttons to the right toolbar `#TabsToolbar` and add a Flexible Space between groups if needed
+- keep the Sidebar button on the left side of the navbar so it turns red if Sidebery is closed
+- right-click the bookmarks toolbar above Sidebery -> Bookmarks Toolbar -> Always Show if you want it visible on all pages
+
+## Window controls
+
+For systems with right-side window controls:
+
+| Panel state | `- □ ×` placement |
+| --- | --- |
+| Navbar and Toolbar pinned | Horizontal in the top-right corner |
+| Navbar pinned, Toolbar hidden | Horizontal in the top-right corner |
+| Navbar hidden, Toolbar pinned | Vertical stack above the right toolbar |
+| Navbar and Toolbar hidden | 3 dots in the top border, expanding on hover |
+| Clean Mode or Fullscreen `F11` | Hidden |
+
+On macOS and Linux setups with left-side controls, placement mirrors to the top-left corner.
+
+## Customization
+
+- new tab wallpapers live in `chrome/wallpaper.png` and `chrome/wallpaper-light.png`, delete `wallpaper-light.png` to use `wallpaper.png` for all themes
+- accent color `#3584E4` is set via `--shy-accent-color` in `chrome/ShyFox/shy-variables.css`, and primary button text color via `--button-text-color-primary` in `userChrome.css` and `userContent.css`
+- without custom themes, a Catppuccin `#181825` / `#24273a` dark and `#f0f0f4` / `#ffffff` light fallback is applied, and [Firefox Color](https://addons.mozilla.org/firefox/addon/firefox-color/) or [Adaptive Tab Bar Color](https://addons.mozilla.org/firefox/addon/adaptive-tab-bar-colour/) also work if used one at a time
+
+## `about:config` options
+
+Main flags are already set in `user.js`:
+
+| Flag | `user.js` default | Effect when `true` |
+| --- | --- | --- |
+| `shyfox.disable.floating.search` | `true` | Disables centered floating urlbar |
+| `shyfox.enable.ext.mono.toolbar.icons` | `true` | Monochrome SVG toolbar icons for supported extensions |
+| `shyfox.enable.ext.mono.context.icons` | `true` | Monochrome context menu icons for supported extensions |
+| `shyfox.enable.context.menu.icons` | `false` | Enables `shy-icons.css` context icons instead of `firefox-csshacks` |
+| `shyfox.larger.context.menu` | `false` | Larger context menu item padding |
+| `shyfox.disable.compact.unified.extensions` | `false` | Disables the 4xN extensions grid |
+| `shyfox.remove.window.controls` | `false` | Hides window controls in all modes |
+| `shyfox.force.native.controls` | `false` | Uses native GTK window buttons on Linux instead of Adwaita |
+| `shyfox.fill.accent.with.icons.fill.color` | `false` | Uses the current theme icon fill color as accent |
+
+## Structure
+
+```
 .
 ├── chrome/
-│   ├── chrome/            # Модули UI из MrOtherGuy/firefox-csshacks
-│   ├── content/           # Модули контента из MrOtherGuy/firefox-csshacks
-│   ├── icons/             # Монохромные иконки
-│   ├── ShyFox/            # Адаптированные стили ShyFox
-│   ├── userChrome.css     # Сборка и слой совместимости для Firefox 161+
-│   ├── userContent.css    # Контент-стили, Sidebery, about:* и новая вкладка
+│   ├── chrome/             # Modules from MrOtherGuy/firefox-csshacks
+│   ├── ShyFox/             # Adapted ShyFox layout and content/
+│   ├── icons/              # Used SVG icons
+│   ├── userChrome.css      # Main UI and Firefox 161+ fixes
+│   ├── userContent.css     # Sidebery, new tab, and about:*
 │   ├── wallpaper.png
 │   └── wallpaper-light.png
-├── sidebery-settings.json # Настройки Sidebery
-├── user.js                # Необходимые параметры Firefox
-├── LICENSE                # MPL-2.0
+├── sidebery-settings.json
+├── user.js
+├── LICENSE
 └── README.md
 ```
 
-## Установка
+## Firefox 161+ changes
 
-1. Установите расширения:
-   - [**Sidebery**](https://addons.mozilla.org/firefox/addon/sidebery)
-   - [**Userchrome Toggle Extended**](https://addons.mozilla.org/firefox/addon/userchrome-toggle-extended/)
-2. Откройте папку профиля Firefox (`about:support` → *Папка профиля* → *Открыть папку*) и закройте браузер.
-3. Скопируйте в папку профиля содержимое репозитория: папку `chrome/` и файл `user.js`.
-4. Запустите Firefox:
-   - В настройках **Sidebery** импортируйте `sidebery-settings.json`.
-   - В настройках **Userchrome Toggle Extended** включите *Allow multiple styles to be active together*, активируйте первые 4 переключателя и задайте сочетания клавиш в `about:addons` → ⚙️ → *Управление сочетаниями клавиш расширений*:
-     - `Hide Sidebar`: `Ctrl + Alt + A`
-     - `Hide Toolbar`: `Ctrl + Alt + D`
-     - `Hide Navbar`: `Ctrl + Alt + S`
-     - `Clean Mode`: `Ctrl + Alt + X`
-5. В *Настройке панели инструментов* перенесите нужные кнопки на правую панель (`#TabsToolbar`) и верхнюю панель (`#nav-bar`).
+- updated CSS syntax to `-moz-pref("...")`, `:not([chromehidden~="toolbar"])`, and boolean XUL attributes `[_moz-menuactive]`, `[collapsed]`, `[disabled]`, `[inFullscreen]`, `[inDOMFullscreen]`, `[open]`
+- hid the new vertical launcher `#sidebar-container` / `sidebar-main` and adjusted `.sidebar-browser-stack`
+- replaced Nova's 2-sided content border with a uniform 4-sided border on `.browserContainer` and fixed panel hide artifacts via `transition-property`
+- fixed urlbar visibility with `#urlbar:popover-open`, including optional Floating Search
+- moved window controls into `#TabsToolbar`, added the 3-dot pop-out capsule, and fixed primary button text contrast via `--button-text-color-primary*`
+- switched menus to `firefox-csshacks` modules and stripped unused icons and global content styles
 
-## Опции `about:config`
+## License
 
-| Параметр | По умолчанию (`user.js`) | Описание |
-| :--- | :--- | :--- |
-| `shyfox.disable.floating.search` | `true` | Отключает всплывающую по центру адресную строку (при `false` возвращает её) |
-| `shyfox.enable.ext.mono.toolbar.icons` | `true` | Монохромные иконки поддерживаемых расширений на панели |
-| `shyfox.enable.ext.mono.context.icons` | `true` | Монохромные иконки поддерживаемых расширений в контекстных меню |
-| `shyfox.enable.context.menu.icons` | `false` | Иконки ShyFox в контекстных меню (отключены, используются модули `firefox-csshacks`) |
-| `shyfox.larger.context.menu` | `false` | Увеличенные отступы в контекстных меню |
-| `shyfox.disable.compact.unified.extensions` | `false` | Отключает сетку расширений `4×N` |
-| `shyfox.remove.window.controls` | `false` | Полностью скрывает кнопки управления окном |
-| `shyfox.force.native.controls` | `false` | Использовать нативные системные кнопки окна на Linux |
-
-## Лицензия и благодарности
-
-Распространяется под лицензией **Mozilla Public License 2.0 (MPL-2.0)**.
-
-Основано на проектах:
-- [**Naezr/ShyFox**](https://github.com/Naezr/ShyFox)
-- [**MrOtherGuy/firefox-csshacks**](https://github.com/MrOtherGuy/firefox-csshacks)
+[MPL-2.0](LICENSE), based on [Naezr/ShyFox](https://github.com/Naezr/ShyFox) and [MrOtherGuy/firefox-csshacks](https://github.com/MrOtherGuy/firefox-csshacks).
