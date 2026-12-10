@@ -1,13 +1,7 @@
 /* ==========================================================================
-   ShyFox Content Styles + MrOtherGuy/firefox-csshacks
+   ShyFox Content Styles (Firefox 161+)
    ========================================================================== */
 
-@import url("content/dark_settings_pages.css");
-@import url("content/css_scrollbar_width_color.css");
-@import url("content/about_page_scrollbars.css");
-@import url("content/compact_about_config.css");
-@import url("content/compact_addons_manager.css");
-@import url("content/limit_css_data_leak.css");
 @import url("ShyFox/content/shy-new-tab.css");
 @import url("ShyFox/content/shy-sidebery.css");
 @import url("ShyFox/content/shy-about.css");
