@@ -3,8 +3,6 @@
    ========================================================================== */
 
 /* 1. MrOtherGuy/firefox-csshacks base modules */
-@import url("chrome/hide_tabs_toolbar_v2.css");
-@import url("chrome/hide_toolbox_top_bottom_borders.css");
 @import url("chrome/urlbar_centered_text.css");
 @import url("chrome/adjustable_ui_rounding.css");
 @import url("chrome/rounded_menupopups.css");
@@ -28,43 +26,31 @@
 @import url("ShyFox/shy-floating-search.css");
 
 /* ==========================================================================
-   3. Firefox 161+ Compatibility & firefox-csshacks Integration Layer
+   3. Firefox 161+ Compatibility & Integration Layer
    ========================================================================== */
 
-/* --- 3.1 Dynamic Theme Colors (fixes Firefox 161 removal of --lwt-accent-color) --- */
+/* --- 3.1 Dynamic Theme Colors (light/dark fallback) --- */
 :root {
-  --bg-col: var(--lwt-accent-color, var(--toolbox-background-color, var(--toolbox-bgcolor, #181825))) !important;
-  --tb-col: var(--toolbar-background-color, var(--toolbar-bgcolor, #1e1e2e)) !important;
-  --bt-col: var(--toolbarbutton-icon-fill, var(--lwt-text-color, var(--toolbar-color, #cdd6f4))) !important;
+  --bg-col: var(--lwt-accent-color, var(--toolbox-background-color, var(--toolbox-bgcolor, light-dark(#f0f0f4, #181825)))) !important;
+  --tb-col: var(--toolbar-background-color, var(--toolbar-bgcolor, light-dark(#ffffff, #24273a))) !important;
+  --bt-col: var(--toolbarbutton-icon-fill, var(--lwt-text-color, var(--toolbar-color, light-dark(#15141a, #cdd6f4)))) !important;
   --pp-col: var(--arrowpanel-background, var(--tb-col)) !important;
-
   --uc-ui-shared-border-radius: var(--rounding) !important;
   --uc-menupopup-border-radius: var(--big-rounding) !important;
 }
 
-/* Fallback for default system theme when no custom lwtheme is active */
 :root:not([lwtheme]) {
-  --bg-col: #181825 !important;
-  --tb-col: #24273a !important;
-  --bt-col: #cdd6f4 !important;
-  --pp-col: #1e1e2e !important;
+  --bg-col: light-dark(#f0f0f4, #181825) !important;
+  --tb-col: light-dark(#ffffff, #24273a) !important;
+  --bt-col: light-dark(#15141a, #cdd6f4) !important;
+  --pp-col: light-dark(#f9f9fb, #1e1e2e) !important;
 }
 
-/* Ensure opaque toolbar/panel background when floating over content */
-#nav-bar,
-#PersonalToolbar,
-#TabsToolbar,
-#sidebar-box,
-findbar {
-  --tb-col: color-mix(in srgb, var(--toolbar-background-color, var(--toolbar-bgcolor, #24273a)) 100%, var(--bg-col)) !important;
-}
-
-/* --- 3.2 Firefox 161 New Sidebar DOM (#sidebar-container, .sidebar-browser-stack) --- */
+/* --- 3.2 Firefox 161 Sidebar DOM & Header --- */
 #sidebar-container,
 #sidebar-main,
 sidebar-main,
 #sidebar-launcher-splitter {
-  visibility: collapse !important;
   display: none !important;
 }
 
@@ -82,33 +68,32 @@ sidebar-main,
   border-radius: var(--big-rounding) !important;
 }
 
-/* Hide new Firefox 161 #sidebar-panel-header when Sidebery is active */
 #main-window:not([customizing]):has(
   #sidebar-box:not([hidden])[sidebarcommand*="_3c078156-979c-498b-8990-85f7987dd929_-sidebar-action"]
 ) :is(#sidebar-header, #sidebar-panel-header) {
   display: none !important;
 }
 
-/* --- 3.3 Firefox 161 Right Vertical Toolbar (#TabsToolbar) & Window Controls --- */
-/* Override hide_tabs_toolbar_v2.css collapsing #TabsToolbar so it acts as ShyFox's right vertical bar */
+/* --- 3.3 Right Vertical Toolbar (#TabsToolbar) & Window Controls Base --- */
 #TabsToolbar:not([customizing]) {
   visibility: visible !important;
   display: flex !important;
 }
 
-/* Firefox 133+ removed .titlebar-buttonbox-container from #toolbar-menubar; use the one in #TabsToolbar */
-#nav-bar > .titlebar-buttonbox-container {
+#main-window :is(#nav-bar, #toolbar-menubar) > .titlebar-buttonbox-container {
   display: none !important;
 }
+
 #TabsToolbar > .titlebar-buttonbox-container {
   display: flex !important;
+  z-index: 4 !important;
 }
+
 .titlebar-button {
   flex-grow: 0 !important;
 }
 
-/* Fix shy-toolbar.css hover trigger in Firefox 161 when right toolbar is in auto-hide mode */
-#main-window:is([titlepreface*="​"], [titlepreface*="‍"]):not([customizing]):not([titlepreface*="‍"]):has(
+#main-window[titlepreface*="​"]:not([customizing], [titlepreface*="‍"]):has(
   #TabsToolbar:hover:not(:has(.titlebar-buttonbox-container:hover)),
   #TabsToolbar-customization-target:hover
 ) {
@@ -117,9 +102,7 @@ sidebar-main,
   #unified-extensions-button {
     right: calc(var(--right-margin) + var(--margin)) !important;
     & > *:not(.titlebar-buttonbox-container),
-    #TabsToolbar-customization-target > * {
-      opacity: 1 !important;
-    }
+    #TabsToolbar-customization-target > * { opacity: 1 !important; }
   }
   #TabsToolbar {
     width: calc(var(--toolbar-button-wdt) + 4px) !important;
@@ -127,9 +110,7 @@ sidebar-main,
     background-color: var(--tb-col) !important;
     border: var(--outline) !important;
     outline: var(--shadow) !important;
-    &::after {
-      opacity: 0 !important;
-    }
+    &::after { opacity: 0 !important; }
   }
   #PanelUI-menu-button,
   #unified-extensions-button {
@@ -137,11 +118,10 @@ sidebar-main,
   }
 }
 
-/* --- 3.4 Firefox 161 Top-Layer Popover API Fix for #urlbar (:popover-open) --- */
-/* Replace shy-navbar.css's broken `visibility: collapse` hotfix with MrOtherGuy's :popover-open handling */
+/* --- 3.4 Firefox 161 Top-Layer Popover API (:popover-open) & Floating Search --- */
 #main-window:is([titlepreface*="‌"], [titlepreface*="‍"]):not([customizing]) {
   #urlbar,
-  :is(.urlbar:popover-open, #urlbar:popover-open) {
+  :is(.urlbar, #urlbar):popover-open {
     visibility: visible !important;
     opacity: 0 !important;
     pointer-events: none !important;
@@ -153,35 +133,25 @@ sidebar-main,
   }
 
   &:has(
-    #nav-bar-customization-target:hover #unified-extensions-button:not(:hover),
     #nav-bar-customization-target:hover,
     #nav-bar-customization-target *:not(:is(#unified-extensions-button, #firefox-view-button))[open],
     #nav-bar-customization-target #searchbar:focus-within,
-    #urlbar:focus-within,
-    #urlbar:is([focused], [open], :is([breakout-extend], [open])),
-    #nav-bar-overflow-button[open],
-    #nav-bar-overflow-button:hover
+    #urlbar:is(:focus-within, [focused], [open], [breakout-extend]),
+    #nav-bar-overflow-button:is([open], :hover)
   ) {
     #nav-bar {
       top: calc(var(--top-margin) + var(--margin)) !important;
       background-color: var(--tb-col) !important;
       border: var(--outline) !important;
       outline: var(--shadow) !important;
-
       #nav-bar-customization-target > *:not([disabled]),
-      #nav-bar-overflow-button {
-        opacity: 1 !important;
-      }
-      #nav-bar-customization-target > *[disabled] {
-        opacity: 0.5 !important;
-      }
-      &::before {
-        opacity: 0 !important;
-      }
+      #nav-bar-overflow-button { opacity: 1 !important; }
+      #nav-bar-customization-target > *[disabled] { opacity: 0.5 !important; }
+      &::before { opacity: 0 !important; }
     }
 
     #urlbar,
-    :is(.urlbar:popover-open, #urlbar:popover-open) {
+    :is(.urlbar, #urlbar):popover-open {
       visibility: visible !important;
       opacity: 1 !important;
       pointer-events: auto !important;
@@ -189,14 +159,12 @@ sidebar-main,
   }
 }
 
-/* Transparent unfocused urlbar background when navbar is docked (as in showcase screenshots 1 & 2) */
 #main-window:not([customizing]):not(:is([titlepreface*="‌"], [titlepreface*="‍"])) #urlbar:not(:is([focused], [open], :focus-within, :hover)) :is(#urlbar-background, .urlbar-background) {
   background-color: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
 }
 
-/* Fix Floating Search (#urlbar:is([breakout-extend], [open])) with Firefox 161 Popover API */
 @media not -moz-pref("shyfox.disable.floating.search") {
   #urlbar:is([breakout-extend], [open]),
   :is(#urlbar, .urlbar):is([breakout-extend], [open]):popover-open {
@@ -204,9 +172,16 @@ sidebar-main,
     inset: 20vh 18vw auto 18vw !important;
     width: 64vw !important;
   }
+  #urlbar:is([breakout-extend], [open])::before {
+    top: -20vh !important;
+    left: -18vw !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    border-radius: 0 !important;
+  }
 }
 
-/* --- 3.5 Native Rounded Content & Uniform 4-Sided Border for Firefox 161 --- */
+/* --- 3.5 Content Frame, 4-Sided Border & Backdrop --- */
 #main-window:not([inDOMFullscreen]):not([chromehidden~="toolbar"]):not(
   :is([titlepreface*="‌"], [titlepreface*="᠎"][titlepreface*="​"])[inFullscreen],
   [titlepreface*="‍"]:is([sizemode="maximized"], [inFullscreen], [gtktiledwindow="true"])
@@ -238,23 +213,21 @@ sidebar-main,
   border-radius: 0 !important;
 }
 
-/* --- 3.6 Fix Firefox 161 body/#main-window background mismatch --- */
 #main-window,
 body,
 #browser,
 #appcontent,
 .browserStack,
-.browserContainer {
+.browserContainer:not(.responsive-mode) {
   background-color: var(--bg-col) !important;
 }
 
-/* --- 3.7 Fix #PersonalToolbar[collapsed="true"] not hiding on web pages in Firefox 161 --- */
+/* --- 3.6 Bookmarks Collapse & Navbar/Sidebar Spacing --- */
 #PersonalToolbar:is([collapsed="true"], [collapsed=""]) {
   display: none !important;
   visibility: collapse !important;
 }
 
-/* --- 3.8 Prevent floating #nav-bar from overlapping floating #PersonalToolbar on 1.25x scaling --- */
 #main-window[titlepreface*="᠎"][titlepreface*="‌"]:not([customizing]):has(
   #sidebar-box:hover,
   #sidebar-box:focus-within,
@@ -265,44 +238,40 @@ body,
     calc((100vw - var(--navbar-real-wdt) + var(--left-margin) - var(--right-margin)) / 2),
     calc(var(--left-margin) + var(--sdbr-wdt) + var(--margin) * 2)
   ) !important;
+  max-width: calc(100vw - var(--sdbr-wdt) - var(--margin) * 3 - var(--right-margin)) !important;
 }
 
-/* --- 3.9 Fix 1: Floating Search backdrop offset in Firefox 161 Top-Layer Popover --- */
-@media not -moz-pref("shyfox.disable.floating.search") {
-  #urlbar:is([breakout-extend], [open])::before {
-    top: -20vh !important;
-    left: -18vw !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    border-radius: 0 !important;
-  }
-}
-
-/* --- 3.10 Fix 2: Remove duplicate menu icon padding/backgrounds conflicting with firefox-csshacks iconized_*.css --- */
-:is(
-  #toolbar-context-menu,
-  #contentAreaContextMenu,
-  #unified-extensions-context-menu,
-  #downloadsContextMenu,
-  #placesContext,
-  #sidebarMenu-popup,
-  #BMB_bookmarksPopup,
-  #toolbar-menubar menupopup,
-  #PlacesToolbar menupopup
-) :is(menuitem, menu) {
-  background-image: none !important;
-  &:not(.menuitem-iconic, .menu-iconic, [type="checkbox"], [type="radio"]) > label {
+/* --- 3.7 Menu Icon Fixes --- */
+@media not -moz-pref("shyfox.enable.context.menu.icons") {
+  :is(
+    #toolbar-context-menu,
+    #contentAreaContextMenu,
+    #unified-extensions-context-menu,
+    #downloadsContextMenu,
+    #placesContext,
+    #sidebarMenu-popup,
+    #BMB_bookmarksPopup,
+    #toolbar-menubar menupopup,
+    #PlacesToolbar menupopup
+  ) :is(menuitem, menu):not(.menuitem-iconic, .menu-iconic, [type="checkbox"], [type="radio"]) > label {
     margin-inline-start: 0px !important;
   }
 }
 
-/* Prevent duplicate icons in Main Menu (#appMenu-multiView) between iconized_main_menu.css and shy-icons.css */
 #appMenu-zoom-controls::before,
 #appMenu-zoom-controls2::before {
   content: "" !important;
 }
 
-/* --- 3.11 Fix 3: Strip Firefox 161 Nova/revamp outlines & padding on #sidebar & #sidebar-box --- */
+/* --- 3.8 Clean Panel Hide Transitions & Nova/Revamp Border Stripping --- */
+:root[sizemode="normal"] {
+  border-top: none !important;
+}
+
+#navigator-toolbox {
+  border-bottom: none !important;
+}
+
 #main-window:has(#sidebar-box:not([hidden])[sidebarcommand*="_3c078156-979c-498b-8990-85f7987dd929_-sidebar-action"]) #sidebar {
   border: none !important;
   outline: none !important;
@@ -324,10 +293,6 @@ body,
   padding: 0 !important;
 }
 
-#navigator-toolbox {
-  border-bottom: none !important;
-}
-
 #main-window:is([titlepreface*="᠎"], [titlepreface*="‍"]):not([customizing]):not(
   :not([titlepreface*="‍"]):has(
     #sidebar-box:hover,
@@ -340,25 +305,7 @@ body,
   background-color: transparent !important;
 }
 
-#main-window:is([titlepreface*="᠎"], [titlepreface*="‍"]):not([customizing]):not([titlepreface*="‍"]):has(
-  #sidebar-box:hover,
-  #sidebar-box:focus-within,
-  #PersonalToolbar:hover,
-  #PersonalToolbar *:not(#firefox-view-button)[open],
-  #sidebar-switcher-target[aria-expanded="true"]
-) :is(#sidebar-box, #PersonalToolbar) {
-  border: var(--outline) !important;
-  outline: var(--shadow) !important;
-  background-color: var(--bg-col) !important;
-}
-
-/* --- 3.12 Fix 4: Exact ShyFox window control placement across all modes for Firefox 161 --- */
-/* Keep buttons clickable inside #TabsToolbar */
-#TabsToolbar > .titlebar-buttonbox-container {
-  z-index: 4 !important;
-}
-
-/* Restore ShyFox hiding in Fullscreen, Clean Mode, and via about:config pref */
+/* --- 3.9 Window Controls Hiding & 3-Dot Pop-Out Capsule --- */
 #main-window:is([sizemode="fullscreen"], [titlepreface*="‍"]:not([customizing])) #TabsToolbar > .titlebar-buttonbox-container {
   display: none !important;
 }
@@ -369,16 +316,12 @@ body,
 }
 
 @media not -moz-pref("shyfox.force.native.controls") {
-  .titlebar-close {
-    fill-opacity: 1 !important;
-  }
-
+  .titlebar-close { fill-opacity: 1 !important; }
   .titlebar-button > .toolbarbutton-icon {
     width: 22px !important;
     height: 22px !important;
   }
 
-  /* Optimal no-reflow 3-dot indicator + pop-out capsule when BOTH Navbar and Right Toolbar are hidden */
   @media (-moz-gtk-csd-available) and (not (-moz-gtk-csd-reversed-placement)) {
     #main-window[titlepreface*="​"][titlepreface*="‌"]:not([customizing], [titlepreface*="‍"]) {
       #TabsToolbar > .titlebar-buttonbox-container {
@@ -398,15 +341,13 @@ body,
           radial-gradient(circle 2.5px at 41px 50%, var(--dot-col) 85%, transparent 100%) !important;
         background-repeat: no-repeat !important;
       }
-
-      #TabsToolbar > .titlebar-buttonbox-container::after {
-        content: none !important;
+      #TabsToolbar > .titlebar-buttonbox-container::after { content: none !important; }
+      #TabsToolbar > .titlebar-buttonbox-container:hover { background-image: none !important; }
+      #TabsToolbar > .titlebar-buttonbox-container:hover .titlebar-buttonbox {
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        transform: translateY(0) scale(1) !important;
       }
-
-      #TabsToolbar > .titlebar-buttonbox-container:hover {
-        background-image: none !important;
-      }
-
       .titlebar-buttonbox {
         position: absolute !important;
         top: var(--margin) !important;
@@ -425,41 +366,29 @@ body,
         height: 34px !important;
         align-items: center !important;
       }
-
-      /* Seamless hover bridge between top border and popped-out capsule */
       .titlebar-buttonbox::before {
         content: "";
         position: absolute;
         top: calc(var(--margin) * -1);
-        left: 0;
-        right: 0;
+        inset-inline: 0;
         height: var(--margin);
         background: transparent;
       }
-
       .titlebar-button {
         margin-inline: 3px !important;
         padding: 0 !important;
         height: 28px !important;
         -moz-window-dragging: no-drag !important;
       }
-
       .titlebar-button > .toolbarbutton-icon {
         width: 22px !important;
         height: 22px !important;
         padding: 4px !important;
         border-radius: 100% !important;
       }
-
-      #TabsToolbar > .titlebar-buttonbox-container:hover .titlebar-buttonbox {
-        opacity: 1 !important;
-        pointer-events: auto !important;
-        transform: translateY(0) scale(1) !important;
-      }
     }
   }
 
-  /* Same no-reflow 3-dot indicator + pop-out capsule on top-left (left-side controls / macOS) */
   @media (-moz-gtk-csd-reversed-placement), (-moz-platform: macos) {
     #main-window[titlepreface*="᠎"][titlepreface*="‌"]:not([customizing], [titlepreface*="‍"]) {
       #TabsToolbar > .titlebar-buttonbox-container {
@@ -479,11 +408,12 @@ body,
           radial-gradient(circle 2.5px at 41px 50%, var(--dot-col) 85%, transparent 100%) !important;
         background-repeat: no-repeat !important;
       }
-      #TabsToolbar > .titlebar-buttonbox-container::after {
-        content: none !important;
-      }
-      #TabsToolbar > .titlebar-buttonbox-container:hover {
-        background-image: none !important;
+      #TabsToolbar > .titlebar-buttonbox-container::after { content: none !important; }
+      #TabsToolbar > .titlebar-buttonbox-container:hover { background-image: none !important; }
+      #TabsToolbar > .titlebar-buttonbox-container:hover .titlebar-buttonbox {
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        transform: translateY(0) scale(1) !important;
       }
       .titlebar-buttonbox {
         position: absolute !important;
@@ -507,8 +437,7 @@ body,
         content: "";
         position: absolute;
         top: calc(var(--margin) * -1);
-        left: 0;
-        right: 0;
+        inset-inline: 0;
         height: var(--margin);
         background: transparent;
       }
@@ -524,21 +453,11 @@ body,
         padding: 4px !important;
         border-radius: 100% !important;
       }
-      #TabsToolbar > .titlebar-buttonbox-container:hover .titlebar-buttonbox {
-        opacity: 1 !important;
-        pointer-events: auto !important;
-        transform: translateY(0) scale(1) !important;
-      }
     }
   }
 }
 
-/* Ensure only #TabsToolbar window controls container is ever rendered */
-#main-window :is(#nav-bar, #toolbar-menubar) > .titlebar-buttonbox-container {
-  display: none !important;
-}
-
-/* --- 3.13 Fix primary button text contrast on ShyFox #3584E4 accent in Firefox 161 --- */
+/* --- 3.10 Accent Button Text Contrast --- */
 :root, panel, dialog, window {
   --button-text-color-primary: #ffffff !important;
   --button-text-color-primary-hover: #ffffff !important;

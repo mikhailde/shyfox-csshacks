@@ -5,7 +5,7 @@
 ## Особенности сборки
 
 - **База из `MrOtherGuy/firefox-csshacks`:**
-  - UI (`chrome/chrome/`): `hide_tabs_toolbar_v2`, `hide_toolbox_top_bottom_borders`, `urlbar_centered_text`, `adjustable_ui_rounding`, `rounded_menupopups`, `compact_proton`, `iconized_main_menu`, `iconized_*_context_menu`.
+  - UI (`chrome/chrome/`): `urlbar_centered_text`, `adjustable_ui_rounding`, `rounded_menupopups`, `compact_proton`, `iconized_main_menu`, `iconized_*_context_menu`.
   - Контент (`chrome/content/`): `dark_settings_pages`, `css_scrollbar_width_color`, `about_page_scrollbars`, `compact_about_config`, `compact_addons_manager`, `limit_css_data_leak`.
 - **Адаптация 3-панельного интерфейса ShyFox под Firefox 161+:**
   - Переход на актуальный CSS-синтаксис Firefox (`-moz-pref(...)`, `:not([chromehidden~="toolbar"])`, `[_moz-menuactive]`, `[collapsed]`, `[disabled]`, `[inFullscreen]`, `[inDOMFullscreen]`, `[open]`).
