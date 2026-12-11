@@ -238,6 +238,10 @@
   scale: 1.15;
 }
 
+#appMenu-create-profile-button {
+  list-style-image: url("chrome://browser/skin/fxa/avatar-empty.svg");
+}
+
 /* --- 3.8 Clean Panel Hide Transitions & Nova/Revamp Border Stripping --- */
 #navigator-toolbox {
   border-bottom: none !important;
