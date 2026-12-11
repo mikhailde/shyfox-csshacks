@@ -226,6 +226,18 @@
   content: "" !important;
 }
 
+#appMenu-fxa-status2[fxastatus] > #appMenu-fxa-label2::before {
+  background-size: cover;
+  border-radius: 50%;
+  margin-inline: 0 14px !important;
+}
+
+#appMenu-profiles-button > .toolbarbutton-icon {
+  fill: transparent !important;
+  stroke: currentColor !important;
+  scale: 1.15;
+}
+
 /* --- 3.8 Clean Panel Hide Transitions & Nova/Revamp Border Stripping --- */
 #navigator-toolbox {
   border-bottom: none !important;

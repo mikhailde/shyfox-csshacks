@@ -180,7 +180,7 @@ Monochrome icons for some extensions
 #protections-popup-tp-switch-breakage-link::before,
 #downloadsHistory .button-icon,
 #PanelUI-fxa-menu-syncnow-button::before,
-.subviewbutton:not(#appMenu-proton-update-banner) > image 
+.subviewbutton:not(#appMenu-proton-update-banner, .profile-item) > image 
 {
   fill: currentColor !important;
   fill-opacity: var(--toolbarbutton-icon-fill-opacity) !important;
