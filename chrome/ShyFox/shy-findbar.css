@@ -1,94 +1,133 @@
 /*== ShyFox Findbar =================================================================================================================================
 
-Ctrl + F
-
+Ctrl + F (Single-row floating capsule with pill toggles)
 
 */
 
-findbar{
-  --findbar-pad: 8px;
-  --fndbr-btn-wdt: 30px;
-  
+findbar {
+  --findbar-real-wdt: min(
+    max(var(--findbar-wdt), 1180px),
+    calc(100vw - var(--left-margin) - var(--right-margin) - var(--margin) * 2)
+  );
+
   position: fixed !important;
   z-index: 5 !important;
-  
+
   bottom: calc(var(--bottom-margin) + var(--margin));
   left: calc(
     (
       100vw
-      - var(--findbar-wdt)
-      - var(--left-margin)
+      - var(--findbar-real-wdt)
+      + var(--left-margin)
       - var(--right-margin)
     ) / 2
   );
-  
-  height: calc(var(--toolbar-item-hgt) * 2);
-  padding-top: var(--toolbar-item-hgt) !important;
-  width: var(--findbar-wdt);
-  
-  /* styles for input textbox */
-  .findbar-textbox{
-    position: absolute;
-    top: var(--findbar-pad);
-    left: var(--findbar-pad);
-    width: calc(
-      var(--findbar-wdt) 
-      - var(--findbar-pad) * 2.5
-      - var(--fndbr-btn-wdt) * 3
-    ) !important;
-  }
-  
-  /* put buttons to right place */
-  .findbar-closebutton,
-  .findbar-find-next,
-  .findbar-find-previous
-  {
-    position: absolute;
-    top: var(--findbar-pad);
-    margin-inline-start: 0px !important;
-    margin-inline-end: 0px !important;
-  }
-  .findbar-closebutton {right: var(--findbar-pad);}
-  .findbar-find-next {right: calc(var(--fndbr-btn-wdt) + var(--findbar-pad) / 2 )}
-  .findbar-find-previous {right: calc(var(--fndbr-btn-wdt) * 2 + var(--findbar-pad) / 2 )}
-  
-  /* some design */
+
+  height: calc(var(--toolbar-item-hgt) + 4px) !important;
+  width: var(--findbar-real-wdt) !important;
+  padding: 4px 8px !important;
+  align-items: center !important;
+
   background: var(--tb-col) !important;
-  transition: var(--transition) !important;
-  & > * {opacity: var(--dyn-opct);}
-  
-  /* corners, shadow */
   border: var(--outline) !important;
   outline: var(--shadow) !important;
   border-radius: var(--big-rounding) !important;
-  
-  /* rounded buttons */
-  .findbar-textbox, .findbar-closebutton,
-  .findbar-find-next, .findbar-find-previous
-  {border-radius: var(--rounding) !important;}
+  transition: var(--transition) !important;
+  & > * { opacity: var(--dyn-opct); }
+
+  .findbar-container {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  hbox[anonid="findbar-textbox-wrapper"] {
+    align-items: center !important;
+    flex: 1 !important;
+    margin-inline-end: 4px !important;
+  }
+
+  .findbar-textbox {
+    flex: 1 !important;
+    min-width: 100px !important;
+    height: 30px !important;
+    margin-inline-end: 4px !important;
+  }
+
+  .findbar-find-previous,
+  .findbar-find-next {
+    border-radius: var(--rounding) !important;
+    margin-inline: 1px !important;
+  }
+
+  .findbar-closebutton {
+    margin-inline: 1px !important;
+  }
+
+  /* Pill-button toggles */
+  checkbox {
+    padding: 4px 8px !important;
+    margin-inline: 2px !important;
+    border-radius: var(--rounding) !important;
+    background-color: color-mix(in srgb, var(--bt-col) 7%, transparent) !important;
+    transition: var(--transition) !important;
+    cursor: pointer;
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--bt-col) 15%, transparent) !important;
+    }
+
+    &[checked] {
+      background-color: var(--shy-color) !important;
+      color: #ffffff !important;
+
+      &:hover {
+        background-color: color-mix(in srgb, var(--bt-col) 12%, var(--shy-color)) !important;
+      }
+    }
+
+    .checkbox-check {
+      display: none !important;
+    }
+
+    .checkbox-label-box {
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+  }
+
+  .findbar-label {
+    margin-inline: 6px 2px !important;
+    white-space: nowrap !important;
+  }
+
+  .findbar-find-status:is(
+    [data-l10n-id="findbar-wrapped-to-top"],
+    [data-l10n-id="findbar-wrapped-to-bottom"]
+  ) {
+    display: none !important;
+  }
+
+  .find-status-icon[status="wrapped"] {
+    flex-shrink: 0 !important;
+    display: block !important;
+    width: 16px !important;
+    height: 16px !important;
+    margin-inline: 6px 2px !important;
+    list-style-image: url("chrome://global/skin/icons/reload.svg") !important;
+    -moz-context-properties: fill !important;
+    fill: var(--shy-color) !important;
+  }
 }
 
-findbar[hidden]{
+findbar[hidden] {
   margin-bottom: unset !important;
   transition-delay: unset !important;
   visibility: visible !important;
   opacity: 0 !important;
   pointer-events: none !important;
   bottom: calc(
-    0px 
-    - var(--toolbar-item-hgt) * 2
+    0px
+    - var(--toolbar-item-hgt)
     - var(--margin) * 2
   ) !important;
-}
-
-/* adaptive findbar width */
-@media (max-width: 1500px) {
-   :root{
-     --findbar-wdt: calc(
-       100vw
-       - var(--left-margin)
-       - var(--right-margin)
-       - var(--margin) * 2
-     ) !important;
-  }
 }
