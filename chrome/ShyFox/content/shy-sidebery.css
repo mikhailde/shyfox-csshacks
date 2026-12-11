@@ -8,8 +8,14 @@ Styles for Sidebery extension
 */
 
 
-@-moz-document regexp("^moz-extension://.*?/sidebar/sidebar.html"){ /* wrap start */
+@-moz-document regexp("^moz-extension://.*?/sidebar/sidebar.html"){
 
+  /* Inherit Sidebery background directly from OS system theme */
+  body,
+  #root.root {
+    --s-frame-bg: -moz-dialog !important;
+    background-color: -moz-dialog !important;
+  }
   #root.root {
     --general-border-radius: var(--rounding) !important;
     --general-margin: 4px !important;
@@ -108,7 +114,6 @@ Styles for Sidebery extension
   /* consistent navbar background */
   #nav_bar {background-color: transparent !important;}
 
-  /* padding */
   #nav_bar {
     padding-top: var(--nav-btn-margin) !important;
     padding-bottom: var(--general-margin) !important;
@@ -116,11 +121,9 @@ Styles for Sidebery extension
   
   .BottomBar {padding: var(--nav-btn-margin) !important;}
 
-  /* popup */
   .popup {margin: var(--tabs-margin) !important;}
   .popup-container {background-color: transparent !important;}
 
-  /* search */
   #search_bar {margin: 4px !important;}
   #search_bar[data-showed="false"]{display: none !important;}
   #search_bar .clear-btn{margin-inline-end: var(--general-margin)}
@@ -130,7 +133,6 @@ Styles for Sidebery extension
   /* accent colored selection */
   ::selection {background: var(--shy-accent-color) !important;}
   
-  /* notification */
   .notification{
     border-radius: var(--rounding) !important;
     &::after{
@@ -139,4 +141,4 @@ Styles for Sidebery extension
     }
   }
 
-} /* wrap end */
+}

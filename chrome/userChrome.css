@@ -29,26 +29,25 @@
    3. Firefox 161+ Compatibility & Integration Layer
    ========================================================================== */
 
-/* --- 3.1 Dynamic Theme Colors --- */
+/* --- 3.1 Dynamic Theme & System Colors --- */
 :root {
-  --bg-col: var(--lwt-accent-color, var(--toolbox-background-color, var(--toolbox-bgcolor, light-dark(#f0f0f4, #181825)))) !important;
-  --tb-col: var(--toolbar-background-color, var(--toolbar-bgcolor, light-dark(#ffffff, #24273a))) !important;
-  --bt-col: var(--toolbarbutton-icon-fill, var(--lwt-text-color, var(--toolbar-color, light-dark(#15141a, #cdd6f4)))) !important;
+  --bg-col: var(--lwt-accent-color, var(--lwt-sidebar-background-color, -moz-dialog)) !important;
+  --tb-col: var(--arrowpanel-background, var(--toolbar-bgcolor, -moz-dialog)) !important;
+  --bt-col: var(--toolbarbutton-icon-fill, var(--lwt-text-color, var(--toolbar-color, -moz-dialogtext))) !important;
   --pp-col: var(--arrowpanel-background, var(--tb-col)) !important;
   --uc-ui-shared-border-radius: var(--rounding) !important;
   --uc-menupopup-border-radius: var(--big-rounding) !important;
 }
 
 :root:not([lwtheme]) {
-  --bg-col: light-dark(#f0f0f4, #181825) !important;
-  --tb-col: light-dark(#ffffff, #24273a) !important;
-  --bt-col: light-dark(#15141a, #cdd6f4) !important;
-  --pp-col: light-dark(#f9f9fb, #1e1e2e) !important;
+  --bg-col: -moz-dialog !important;
+  --tb-col: -moz-dialog !important;
+  --bt-col: -moz-dialogtext !important;
+  --pp-col: -moz-dialog !important;
 }
 
 /* --- 3.2 Firefox 161 Sidebar DOM & Header --- */
 #sidebar-container,
-sidebar-main,
 #sidebar-launcher-splitter {
   display: none !important;
 }
@@ -56,8 +55,6 @@ sidebar-main,
 .sidebar-browser-stack {
   display: flex !important;
   flex: 1 !important;
-  width: 100% !important;
-  height: 100% !important;
   background: transparent !important;
 }
 
@@ -73,7 +70,7 @@ sidebar-main,
   display: none !important;
 }
 
-/* --- 3.3 Window Controls Placement in #TabsToolbar --- */
+/* --- 3.3 Window Controls Placement in #TabsToolbar & Windows Jitter Fix --- */
 #nav-bar > .titlebar-buttonbox-container {
   display: none !important;
 }
@@ -83,14 +80,19 @@ sidebar-main,
   z-index: 4 !important;
 }
 
-.titlebar-button {
-  flex-grow: 0 !important;
+#main-window:not([customizing]) {
+  &[titlepreface*="​"] #TabsToolbar,
+  &[titlepreface*="‌"] #nav-bar,
+  &[titlepreface*="᠎"] :is(#sidebar-box, #PersonalToolbar) {
+    &, &::before, &::after, * {
+      -moz-window-dragging: no-drag !important;
+    }
+  }
 }
 
-/* --- 3.4 Firefox 161 Top-Layer Popover API (:popover-open) & Floating Search --- */
+/* --- 3.4 Firefox 161 Top-Layer Popover API & Floating Search --- */
 #main-window:is([titlepreface*="‌"], [titlepreface*="‍"]):not([customizing]) {
-  #urlbar,
-  :is(.urlbar, #urlbar):popover-open {
+  #urlbar {
     visibility: visible !important;
     opacity: 0 !important;
     pointer-events: none !important;
@@ -101,12 +103,21 @@ sidebar-main,
     display: none !important;
   }
 
+  #nav-bar-customization-target::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--margin) * -1 - 6px);
+    inset-inline: 0;
+    height: calc(var(--margin) + 6px);
+    background: transparent;
+    -moz-window-dragging: no-drag !important;
+    z-index: 10;
+  }
+
   &:has(
-    #nav-bar-customization-target:hover,
-    #nav-bar-customization-target *:not(:is(#unified-extensions-button, #firefox-view-button))[open],
-    #nav-bar-customization-target #searchbar:focus-within,
-    #urlbar:is(:focus-within, [focused], [open], [breakout-extend]),
-    #nav-bar-overflow-button:is([open], :hover)
+    #nav-bar:hover,
+    #nav-bar [open],
+    #urlbar:focus-within
   ) {
     #nav-bar {
       top: calc(var(--top-margin) + var(--margin)) !important;
@@ -119,8 +130,7 @@ sidebar-main,
       &::before { opacity: 0 !important; }
     }
 
-    #urlbar,
-    :is(.urlbar, #urlbar):popover-open {
+    #urlbar {
       visibility: visible !important;
       opacity: 1 !important;
       pointer-events: auto !important;
@@ -128,20 +138,19 @@ sidebar-main,
   }
 }
 
-#main-window:not([customizing]):not(:is([titlepreface*="‌"], [titlepreface*="‍"])) #urlbar:not(:is([focused], [open], :focus-within, :hover)) :is(#urlbar-background, .urlbar-background) {
+#main-window:not([customizing]):not(:is([titlepreface*="‌"], [titlepreface*="‍"])) #urlbar:not(:is(:focus-within, [open], :hover)) #urlbar-background {
   background-color: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
 }
 
 @media not -moz-pref("shyfox.disable.floating.search") {
-  #urlbar:is([breakout-extend], [open]),
-  :is(#urlbar, .urlbar):is([breakout-extend], [open]):popover-open {
+  #urlbar[open] {
     margin: 0 !important;
     inset: 20vh 18vw auto 18vw !important;
     width: 64vw !important;
   }
-  #urlbar:is([breakout-extend], [open])::before {
+  #urlbar[open]::before {
     top: -20vh !important;
     left: -18vw !important;
     width: 100vw !important;
@@ -157,7 +166,6 @@ sidebar-main,
 ) {
   #tabbrowser-tabbox {
     border: none !important;
-    outline: none !important;
   }
   #tabbrowser-tabpanels::after {
     content: none !important;
@@ -165,7 +173,7 @@ sidebar-main,
   .browserContainer {
     border-radius: var(--big-rounding) !important;
     overflow: clip !important;
-    border: 1px solid var(--chrome-content-separator-color, var(--arrowpanel-background)) !important;
+    border: 1px solid var(--chrome-content-separator-color) !important;
   }
 }
 
@@ -173,20 +181,8 @@ sidebar-main,
   border-color: var(--private-col) !important;
 }
 
-#main-window:is(
-  [inDOMFullscreen],
-  :is([titlepreface*="‌"], [titlepreface*="᠎"][titlepreface*="​"])[inFullscreen],
-  [titlepreface*="‍"]:is([sizemode="maximized"], [inFullscreen], [gtktiledwindow="true"])
-) .browserContainer {
-  border: none !important;
-  border-radius: 0 !important;
-}
-
 #main-window,
-body,
 #browser,
-#appcontent,
-.browserStack,
 .browserContainer:not(.responsive-mode) {
   background-color: var(--bg-col) !important;
 }
