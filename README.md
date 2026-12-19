@@ -4,13 +4,7 @@ Port of [Naezr/ShyFox](https://github.com/Naezr/ShyFox) on top of [MrOtherGuy/fi
 
 Original ShyFox is unmaintained and broke in recent Firefox releases due to Nova UI, Popover API, `-moz-pref`, and window control changes. This repo rebuilds the layout using maintained `firefox-csshacks` modules with Firefox 161 compatibility fixes.
 
-## Screenshots
-
-![Pinned panels on New Tab](assets/overview.png)
-
-| Auto-hide mode | Floating panels |
-| --- | --- |
-| ![All panels hidden](assets/autohide.png) | ![Floating sidebar and navbar](assets/floating.png) |
+## Preview
 
 ## Features
 
@@ -31,7 +25,7 @@ Install [Sidebery](https://addons.mozilla.org/firefox/addon/sidebery) and [Userc
 
 1. Open `about:support`, find "Profile Directory" and click "Open Directory".
 2. Close Firefox.
-3. Copy `chrome/` and `user.js` from this repo into your profile directory.
+3. Download this repository (Code -> Download ZIP) or clone it, then copy `chrome/` and `user.js` into your profile directory.
 
 On Linux you can symlink `chrome/` to update via `git pull`:
 
@@ -41,6 +35,8 @@ mv ~/.mozilla/firefox/<PROFILE>/chrome ~/.mozilla/firefox/<PROFILE>/chrome_backu
 ln -sfn "$(pwd)/shyfox-csshacks/chrome" ~/.mozilla/firefox/<PROFILE>/chrome
 cp shyfox-csshacks/user.js ~/.mozilla/firefox/<PROFILE>/user.js
 ```
+
+On fresh Linux installs (Firefox 147+), use `~/.config/mozilla/firefox/<PROFILE>`. If you already have a `user.js`, append instead of overwriting: `(echo; cat shyfox-csshacks/user.js) >> <PROFILE_DIR>/user.js`.
 
 ### 3. Sidebery
 
@@ -61,7 +57,9 @@ Open the extension preferences in `about:addons`:
 | 1 | Hide Sidebar | Left panel with Sidebery and bookmarks | `Ctrl + Alt + A` |
 | 2 | Hide Toolbar | Right vertical toolbar | `Ctrl + Alt + D` |
 | 3 | Hide Navbar | Top address bar | `Ctrl + Alt + S` |
-| 4 | Clean Mode | Hide all UI without hover reveal | `Ctrl + Alt + X` |
+| 4 | Clean Mode | Hide all UI without hover reveal | `Ctrl + Alt + C` |
+
+Original ShyFox used `Ctrl + Alt + X` for Clean Mode, which Firefox reserves for the AI chatbot sidebar.
 
 ### 5. Toolbar layout
 
@@ -111,7 +109,7 @@ Main flags are already set in `user.js`:
 
 ```
 .
-├── assets/                 # README screenshots
+├── assets/                 # Screenshots
 ├── chrome/
 │   ├── chrome/             # Modules from MrOtherGuy/firefox-csshacks
 │   ├── ShyFox/             # Adapted ShyFox layout and content/
