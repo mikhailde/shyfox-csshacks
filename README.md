@@ -6,6 +6,10 @@ Original ShyFox is unmaintained and broke in recent Firefox releases due to Nova
 
 ## Preview
 
+
+https://github.com/user-attachments/assets/626ca451-1492-4b2f-b482-6ae22a1bc6be
+
+
 ## Features
 
 - 3 independent panels: Sidebery and a compact bookmarks toolbar on the left, address bar on top, vertical `#TabsToolbar` with a 4xN extensions grid on the right
@@ -31,7 +35,7 @@ On Linux you can symlink `chrome/` to update via `git pull`:
 
 ```bash
 git clone https://github.com/mikhailde/shyfox-csshacks.git
-mv ~/.mozilla/firefox/<PROFILE>/chrome ~/.mozilla/firefox/<PROFILE>/chrome_backup 2>/dev/null || true
+mv ~/.mozilla/firefox/<PROFILE>/chrome ~/.mozilla/firefox/<PROFILE>/chrome_backup
 ln -sfn "$(pwd)/shyfox-csshacks/chrome" ~/.mozilla/firefox/<PROFILE>/chrome
 cp shyfox-csshacks/user.js ~/.mozilla/firefox/<PROFILE>/user.js
 ```
