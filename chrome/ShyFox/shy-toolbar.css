@@ -317,7 +317,25 @@ Tab bar has been transformed into vertical toolbar on the right side of the wind
     right: 10px !important;
   }
   
-  #TabsToolbar-customization-target toolbarpaletteitem {width: 46px !important;}
+  #TabsToolbar-customization-target toolbarpaletteitem {
+    width: 46px !important;
+
+    &:not([notransition]) {
+      transition: border-block-width var(--drag-drop-transition-duration) ease;
+    }
+
+    &[dragover] {
+      border-inline-width: 0 !important;
+    }
+
+    &[dragover="before"] {
+      border-block-start-width: var(--toolbar-item-hgt) !important;
+    }
+
+    &[dragover="after"] {
+      border-block-end-width: var(--toolbar-item-hgt) !important;
+    }
+  }
   #wrapper-search-container {max-height: var(--searchbar-hgt) !important;}
   #wrapper-unified-extensions-button {opacity: 1 !important;}
   

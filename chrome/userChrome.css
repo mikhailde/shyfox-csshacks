@@ -44,6 +44,7 @@
   --tb-col: -moz-dialog !important;
   --bt-col: -moz-dialogtext !important;
   --pp-col: -moz-dialog !important;
+  --chrome-content-separator-color: color-mix(in srgb, -moz-dialogtext 12%, transparent) !important;
 }
 
 /* --- 3.2 Firefox 161 Sidebar DOM & Header --- */
@@ -114,9 +115,10 @@
     z-index: 10;
   }
 
+  &:has(#nav-bar:hover):not(:has(#PanelUI-button:hover, #unified-extensions-button:hover)),
   &:has(
-    #nav-bar:hover,
-    #nav-bar [open],
+    #nav-bar-customization-target [open]:not(#unified-extensions-button, #firefox-view-button),
+    #nav-bar-overflow-button[open],
     #urlbar:focus-within
   ) {
     #nav-bar {
@@ -160,30 +162,46 @@
 }
 
 /* --- 3.5 Content Frame, 4-Sided Border & Backdrop --- */
-#main-window:not([inDOMFullscreen]):not([chromehidden~="toolbar"]):not(
-  :is([titlepreface*="‌"], [titlepreface*="᠎"][titlepreface*="​"])[inFullscreen],
-  [titlepreface*="‍"]:is([sizemode="maximized"], [inFullscreen], [gtktiledwindow="true"])
-) {
-  #tabbrowser-tabbox {
-    border: none !important;
-  }
-  #tabbrowser-tabpanels::after {
-    content: none !important;
-  }
-  .browserContainer {
-    border-radius: var(--big-rounding) !important;
-    overflow: clip !important;
-    border: 1px solid var(--chrome-content-separator-color) !important;
-  }
+#tabbrowser-tabbox {
+  border: none !important;
 }
 
-#main-window[privatebrowsingmode="temporary"]:not([inDOMFullscreen]):not([chromehidden~="toolbar"]) .browserContainer {
+#tabbrowser-tabpanels::after {
+  content: none !important;
+}
+
+#main-window:not(
+  [inDOMFullscreen],
+  [chromehidden~="toolbar"],
+  [titlepreface*="\200c"][inFullscreen],
+  [titlepreface*="\180e"][titlepreface*="\200b"][inFullscreen],
+  [titlepreface*="\200d"]:is([sizemode="maximized"], [inFullscreen], [gtktiledwindow="true"])
+) .browserContainer {
+  border-radius: var(--big-rounding) !important;
+  overflow: clip !important;
+  border: 1px solid var(--chrome-content-separator-color) !important;
+}
+
+#main-window[privatebrowsingmode="temporary"]:not([chromehidden~="toolbar"]) .browserContainer {
   border-color: var(--private-col) !important;
 }
 
-#main-window,
+#main-window:is(
+  [titlepreface*="\200c"][inFullscreen],
+  [titlepreface*="\180e"][titlepreface*="\200b"][inFullscreen],
+  [titlepreface*="\200d"]:is([sizemode="maximized"], [inFullscreen], [gtktiledwindow="true"])
+) .browserContainer {
+  border: none !important;
+  border-radius: 0 !important;
+}
+
+#browser #tabbrowser-tabbox {
+  transition-property: margin !important;
+}
+
 #browser,
-.browserContainer:not(.responsive-mode) {
+.browserContainer:not(.responsive-mode),
+.browserContainer:not(.responsive-mode) > .browserStack {
   background-color: var(--bg-col) !important;
 }
 
@@ -259,7 +277,7 @@
   border: 0px solid transparent !important;
   outline: 0px solid transparent !important;
   box-shadow: none !important;
-  transition-property: left, right, top, bottom, opacity, transform !important;
+  transition-property: left, right, top, bottom, margin, opacity, transform !important;
 }
 
 #sidebar-box,

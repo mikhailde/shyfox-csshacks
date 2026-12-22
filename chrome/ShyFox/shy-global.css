@@ -182,26 +182,14 @@ Styles for dialogs e.g. "confirm deleting extension"
 }
 
 .dialogBox {
-  border-radius: var(--big-rounding) !important;
+  --dialog-border-radius: var(--big-rounding);
   border: var(--outline) !important;
   background-color: var(--tb-col) !important;
 }
 
-.dialogTemplate{
-  background-color: transparent !important;
-  :before{
-    content: "";
-    position: fixed;
-    z-index: -1;
-    
-    width: 100vw;
-    height: 100vh;
-    
-    left: 0px;
-    top: 0px;
-    
-    background-color: color-mix(in srgb, var(--bg-col) 80%, transparent);
-  }
+.dialogOverlay,
+#window-modal-dialog {
+  --background-color-overlay: color-mix(in srgb, var(--bg-col) 80%, transparent);
 }
 
 #window-modal-dialog {margin-top: var(--margin) !important;} /* shift top-aligned dialogs little bit lower */
