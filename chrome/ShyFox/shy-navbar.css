@@ -13,58 +13,50 @@ Navigation bar on top of the window
 }
 
 /* if navbar is not hidden, this window is not floating popup and not in fullscreen video */
-#main-window:not(:is([titlepreface*="‌"], [titlepreface*="‍"])):not([chromehidden~="toolbar"]):not([inDOMFullscreen]){
+#main-window:not([titlepreface*="\200c"], [titlepreface*="\200d"], [chromehidden~="toolbar"], [inDOMFullscreen], [mini-window]){
   /* set top margin to navbar height */
-  --top-margin: calc(var(--toolbar-item-hgt)) !important;
+  --top-margin: var(--toolbar-item-hgt);
 }
 
 /* padding tweak */
-.toolbaritem-combined-buttons:not([widget-type="button-and-view"], [widget-type="custom"]), .toolbaritem-menu-buttons {
-  margin-inline-end: var(--toolbar-start-end-padding) !important;
-}
-#nav-bar-overflow-button {margin-inline-end: calc(var(--toolbar-start-end-padding) / 2) !important;}
+:where(#main-window:not([chromehidden~="toolbar"], [mini-window])) {
+  .toolbaritem-combined-buttons:not([widget-type="button-and-view"], [widget-type="custom"]), .toolbaritem-menu-buttons {
+    margin-inline-end: var(--toolbar-start-end-padding) !important;
+  }
+  #nav-bar-overflow-button {margin-inline-end: calc(var(--toolbar-start-end-padding) / 2) !important;}
 
-/* limit items height */
-#nav-bar-customization-target > * {max-height: var(--toolbar-item-hgt) !important;}
-#nav-bar-customization-target {height: var(--toolbar-item-hgt) !important;}
+  /* limit items height */
+  #nav-bar-customization-target > * {max-height: var(--toolbar-item-hgt) !important;}
+  #nav-bar-customization-target {height: var(--toolbar-item-hgt) !important;}
 
-#downloadsFooterButtons toolbarseparator {
-  margin-top: 6px !important;
-  padding-bottom: 2px !important;
-}
+  #downloadsFooterButtons toolbarseparator {
+    margin-top: 6px !important;
+    padding-bottom: 2px !important;
+  }
 
-/* 
 
---- NAVBAR SHOWN ------------------------------------------------------------------------------------------------------------------------------------
-
-*/
-
-#nav-bar{
-  position: fixed !important;
-  z-index: 3 !important;
+  #nav-bar{
+    position: fixed !important;
+    z-index: 3 !important;
   
-  transition: var(--transition) !important;
+    transition: var(--transition) !important;
   
-  background-color: transparent !important;
-  border-top: 0px solid transparent !important;
+    background-color: transparent !important;
   
-  top: 0px;
-  left: var(--left-margin) !important;
-  right: auto !important;
+    top: 0px;
+    left: var(--left-margin) !important;
   
-  & > * {opacity: var(--dyn-opct);}
-}
+    & > * {opacity: var(--dyn-opct);}
+  }
 
-/* centered navbar text */
-#urlbar:not(:is(
-  :is(:is([breakout-extend], [open]), [open]),
-  :focus-within
-) ) {
-  #urlbar-input {text-align: center !important}
+  /* centered navbar text */
+  #urlbar:not([breakout-extend], [open], :focus-within) {
+    #urlbar-input, .urlbar-input {text-align: center !important}
+  }
 }
 
 /* tab loading progress in urlbar background */
-#main-window:not([customizing]):not([titlepreface*="‌"]):has(.tabbrowser-tab[selected][busy]) #urlbar:not(:is([breakout-extend], [open])) #urlbar-background{
+#main-window:not([customizing], [mini-window], [titlepreface*="\200c"]):has(.tabbrowser-tab[selected][busy]) #urlbar:not([breakout-extend], [open]) #urlbar-background{
   background: linear-gradient(
     to right,
     color-mix(in srgb, var(--shy-color) 10%, transparent) 0 var(--shy-tab-load-pcent),
@@ -72,10 +64,9 @@ Navigation bar on top of the window
   ) !important;
 }
 
-/* space for window controls and magic width calculations (это пиздец) */
-#main-window:not([customizing])[titlepreface*="​"]:not(:is([titlepreface*="‌"], [titlepreface*="‍"])){
+/* space for window controls and width calculations */
+#main-window:not([customizing], [mini-window], [titlepreface*="\200c"], [titlepreface*="\200d"])[titlepreface*="\200b"]{
   #nav-bar{
-    margin-right: calc(var(--buttonbox-right-wdt) - var(--nav-rgt-btnbx-margin));
     width: calc(
       100vw
       - var(--left-margin)
@@ -86,9 +77,8 @@ Navigation bar on top of the window
   }
 }
 
-#main-window:not([customizing]):not([titlepreface*="​"]):not(:is([titlepreface*="‌"], [titlepreface*="‍"])){
+#main-window:not([customizing], [mini-window], [titlepreface*="\200b"], [titlepreface*="\200c"], [titlepreface*="\200d"]){
   #nav-bar{
-    margin-right: calc(var(--buttonbox-right-wdt) - var(--nav-rgt-btnbx-button));
     width: calc(
       100vw
       - var(--left-margin)
@@ -99,7 +89,7 @@ Navigation bar on top of the window
   }
 }
 
-#main-window:not([customizing])[titlepreface*="᠎"]:not(:is([titlepreface*="‌"], [titlepreface*="‍"])){
+#main-window:not([customizing], [mini-window], [titlepreface*="\200c"], [titlepreface*="\200d"])[titlepreface*="\180e"]{
   #nav-bar{
     margin-left: calc(var(--buttonbox-left-wdt) - var(--nav-lft-btnbx-margin));
     width: calc(
@@ -114,7 +104,7 @@ Navigation bar on top of the window
   }
 }
 
-#main-window:not([customizing])[titlepreface*="᠎"][titlepreface*="​"]:not(:is([titlepreface*="‌"], [titlepreface*="‍"])){
+#main-window:not([customizing], [mini-window], [titlepreface*="\200c"], [titlepreface*="\200d"])[titlepreface*="\180e"][titlepreface*="\200b"]{
   #nav-bar{
     width: calc(
       100vw
@@ -136,7 +126,7 @@ Navigation bar on top of the window
 
 
 /* activate style when navbar hidden or clean mode enabled (and not in customizing page) */
-#main-window:is([titlepreface*="‌"], [titlepreface*="‍"]):not([customizing]){
+#main-window:is([titlepreface*="\200c"], [titlepreface*="\200d"]):not([customizing], [mini-window]){
   
   #nav-bar{
     overflow: visible !important;
@@ -178,7 +168,7 @@ Navigation bar on top of the window
     #nav-bar-customization-target::before{
       content: "";
       position: absolute;
-      z-index: -999;
+      z-index: -1;
       background-color: var(--debug-col);
       height: 500%;
       width: 100%;
@@ -221,8 +211,7 @@ Navigation bar on top of the window
   &:has(.tabbrowser-tab[selected][busy]) #nav-bar::after{
     content: "";
     position: absolute;
-    pointer-events: none;
-    z-index: -999;
+    z-index: -1;
     width: 100%;
     height: 100%;
     bottom: 0px;
@@ -235,59 +224,10 @@ Navigation bar on top of the window
     );
   }
   
-  /* hotfix */
-  #urlbar{
-    visibility: collapse;
-  }
 
-  #urlbar-container::before {
-    content: "";
-    width: 100%;
-    height: 100%;
-    border-radius: var(--rounding);
-    background-color: var(--toolbar-field-background-color);
-  }
-  
-  
-  /* show navbar on hover or focus */
-  &:has(
-    #nav-bar-customization-target:hover #unified-extensions-button:not(:hover),
-    #nav-bar-customization-target *:not(:is(#unified-extensions-button, #firefox-view-button))[open],
-    #nav-bar-customization-target #searchbar:focus-within,
-    #urlbar:focus-within,
-    #urlbar:is(:is([breakout-extend], [open]), [open]),
-    #nav-bar-overflow-button[open],
-    #nav-bar-overflow-button:hover
-  ) {
-    #nav-bar{
-      
-      /* hotfix */
-      #urlbar{
-        visibility: visible !important;
-        transition: visibility 0s linear var(--trans-dur);
-        min-width: var(--urlbar-width) !important;
-      }
 
-      
-      top: calc(var(--top-margin) + var(--margin));
-      
-      background-color: var(--tb-col) !important;
-      
-      /* corners, shadow */
-      border: var(--outline) !important;
-      outline: var(--shadow) !important;
-      
-      #nav-bar-customization-target > *:not([disabled]),
-      #nav-bar-overflow-button {opacity: 1 !important;}
-      #nav-bar-customization-target > *[disabled] {opacity: 0.5 !important;}
-      
-      &::before {opacity: 0;}
-      &::after {opacity: 0.1;} /* opacity of tab load progress indicator */
-    }
-  }
-  
   /* hide all  */
-  &[titlepreface*="‍"]{
+  &[titlepreface*="\200d"]{
     #nav-bar-customization-target > *:not(#urlbar-container, #unified-extensions-button) {display: none !important;}
   }
   
@@ -295,17 +235,15 @@ Navigation bar on top of the window
   @media (max-width: 1000px) {
     #nav-bar{
       --navbar-real-wdt: calc(
-        100vw 
+        100vw
         - var(--margin) * 2
-        - var(--right-margin)
-        - var(--buttonbox-left-wdt)
-        - var(--buttonbox-right-wdt)
+        - max(var(--left-margin), var(--buttonbox-left-wdt))
+        - max(var(--right-margin), var(--buttonbox-right-wdt))
       ) !important;
-      
-      max-width: none !important;
+
       left: calc(
         var(--margin)
-        + var(--buttonbox-left-wdt)
+        + max(var(--left-margin), var(--buttonbox-left-wdt))
       ) !important;
     }
   }
@@ -320,7 +258,6 @@ Navigation bar on top of the window
 #main-window[customizing]{
   #nav-bar{
     left: 140px !important;
-    right: 140px !important;
     
     width: calc(100vw - 280px) !important;
     

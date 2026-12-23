@@ -92,6 +92,11 @@ Styles for Sidebery extension
     height: var(--pin-favicon-size) !important;
   }
 
+  .Tab[data-pin="true"] .fav{
+    top: calc(50% - var(--pin-favicon-size) / 2) !important;
+    left: calc(50% - var(--pin-favicon-size) / 2) !important;
+  }
+
   /* shadow, outline and background */
   .Tab[data-pin="true"] .body {
     border: 1px solid var(--s-frame-bg) !important;

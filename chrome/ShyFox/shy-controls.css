@@ -8,21 +8,19 @@ Styles for Min Max Close buttons
 */
 
 /* move buttons to correct position */
-#TabsToolbar .titlebar-buttonbox-container{ display: none !important; }
-#toolbar-menubar .titlebar-buttonbox-container{ display: flex !important; }
+:where(#main-window:not([mini-window])) {
+  .titlebar-buttonbox-container{
+    position: fixed !important;
+    overflow: clip !important;
 
-.titlebar-buttonbox-container{
-  position: fixed !important;
-  overflow: clip !important;
-
-  z-index: -1 !important;
   
-  transition: var(--transition) !important;
-  & *{transition: var(--transition) !important;}
+    transition: var(--transition) !important;
+    & *{transition: var(--transition) !important;}
   
-  /* set position to right */
-  right: 0px;
-  top: 8px;
+    /* set position to right */
+    right: 0px;
+    top: 8px;
+  }
 }
 
 /* 
@@ -37,11 +35,7 @@ Styles for Min Max Close buttons
   --buttonbox-right-hgt: 35px;
   
   --buttonbox-left-wdt: 0px;
-  --buttonbox-left-hgt: 0px;
-}
 
-/* useful variables */
-:root{
   --nav-rgt-btnbx-margin: var(--margin);
   --nav-rgt-btnbx-button: var(--toolbar-button-wdt);
   
@@ -50,10 +44,9 @@ Styles for Min Max Close buttons
 }
 
 /* remove window controls in f11 fullscreen or in clean mode */
-#main-window:is([sizemode="fullscreen"], [titlepreface*="‍"]:not([customizing])) {
+#main-window:not([mini-window]):is([inFullscreen], [titlepreface*="\200d"]:not([customizing])) {
   --window-control-wdt:   0px !important;                          /* <                             */
-  --buttonbox-left-hgt:   0px !important;                          /* <         !DUPLICATE!         */
-  --buttonbox-right-hgt:  0px !important;                          /* <                             */
+  --buttonbox-right-hgt:  0px !important;                          /* <         !DUPLICATE!         */
   --nav-rgt-btnbx-margin: 0px !important;                          /* <   This code block must be   */
   --nav-rgt-btnbx-button: 0px !important;                          /* <      identical to the       */
   --nav-lft-btnbx-margin: 0px !important;                          /* <      code block below       */
@@ -63,9 +56,8 @@ Styles for Min Max Close buttons
 
 /* remove window controls by setting */
 @media -moz-pref("shyfox.remove.window.controls") { 
-  #main-window{
+  #main-window:not([mini-window]){
     --window-control-wdt:   0px !important;                        /* < ^^^^^^^^^^^^^^^^^^^^^^^^^^^ */
-    --buttonbox-left-hgt:   0px !important;                        /* <                             */
     --buttonbox-right-hgt:  0px !important;                        /* <         !DUPLICATE!         */
     --nav-rgt-btnbx-margin: 0px !important;                        /* <                             */
     --nav-rgt-btnbx-button: 0px !important;                        /* <   This code block must be   */
@@ -88,31 +80,32 @@ Styles for Min Max Close buttons
 
 @media (-moz-platform: windows) {
   :root {--window-control-wdt: 138px;}
-  .titlebar-buttonbox-container{
-    top: 0px;
-    height: var(--toolbar-item-hgt);
+  :where(#main-window:not([mini-window])) {
+    .titlebar-buttonbox-container{
+      top: 0px;
+      height: var(--toolbar-item-hgt);
+    }
   }
   
   /* style when not enough space - merged into window border */
-  #main-window[titlepreface*="​"][titlepreface*="‌"] {
+  #main-window[titlepreface*="\200b"][titlepreface*="\200c"]:not([customizing], [mini-window]) {
     .titlebar-button {padding: calc(var(--margin) / 2) 15px !important;}
     .titlebar-buttonbox-container{
       height: var(--margin) !important;
-      top: 0px;
       opacity: calc(var(--hide-bar-opct) / 2 );
       &:hover{opacity: 1}
     }
   }
   
   /* style when right toolbar is visible but navbar hidden - vertical orientation */
-  #main-window:not([titlepreface*="​"])[titlepreface*="‌"]:not([customizing]){
+  #main-window:not([titlepreface*="\200b"])[titlepreface*="\200c"]:not([customizing], [mini-window]){
     .titlebar-buttonbox-container{height: 85px}
     .titlebar-buttonbox{
       display: flex;
       flex-direction: column-reverse;
     }
     
-    --buttonbox-left-wdt: 0px  !important;
+    --buttonbox-right-wdt: 0px !important;
     --buttonbox-right-hgt: 85px;
   }
 }
@@ -137,93 +130,85 @@ Styles for Min Max Close buttons
   }
   
   /* GTK buttons design */
-  .titlebar-button{
-    .toolbarbutton-icon {
-      background-image: none !important;
-      stroke: none !important;
-      -moz-context-properties: fill, fill-opacity !important;
-    }
+  :where(#main-window:not([mini-window])) {
+    .titlebar-button{
+      .toolbarbutton-icon {
+        background-image: none !important;
+        stroke: none !important;
+        -moz-context-properties: fill, fill-opacity !important;
+      }
     
-    &:hover .toolbarbutton-icon {background-color: color-mix(in srgb, var(--bt-col) 15%, transparent) !important;}
+      &:hover .toolbarbutton-icon {background-color: color-mix(in srgb, var(--bt-col) 15%, transparent) !important;}
 
-    margin-inline: 8px !important;
-    padding: 0 !important;
-    fill: var(--bt-col) !important;
-    color: var(--bt-col) !important;
+      margin-inline: 8px !important;
+      padding: 0 !important;
+      fill: var(--bt-col) !important;
+      color: var(--bt-col) !important;
+    }
   }
 
   @media not -moz-pref("shyfox.force.native.controls"){
-    .titlebar-close   {list-style-image: url("../icons/gtk-window-close-symbolic.svg")    !important;}
-    .titlebar-min     {list-style-image: url("../icons/gtk-window-minimize-symbolic.svg") !important;}
-    .titlebar-max     {list-style-image: url("../icons/gtk-window-maximize-symbolic.svg") !important;}
-    .titlebar-restore {list-style-image: url("../icons/gtk-window-restore-symbolic.svg")  !important;}
+    :where(#main-window:not([mini-window])) {
+      .titlebar-close   {list-style-image: url("../icons/gtk-window-close-symbolic.svg")    !important;}
+      .titlebar-min     {list-style-image: url("../icons/gtk-window-minimize-symbolic.svg") !important;}
+      .titlebar-max     {list-style-image: url("../icons/gtk-window-maximize-symbolic.svg") !important;}
+      .titlebar-restore {list-style-image: url("../icons/gtk-window-restore-symbolic.svg")  !important;}
     
-    .titlebar-button .toolbarbutton-icon{
-      background-color: color-mix(in srgb, var(--bt-col) 5%, transparent);
-      appearance: none !important;
-      border-radius: 100%;
-      padding: 4px !important;
+      .titlebar-button .toolbarbutton-icon{
+        background-color: color-mix(in srgb, var(--bt-col) 5%, transparent);
+        appearance: none !important;
+        border-radius: 100%;
+        padding: 4px !important;
+      }
     }
   }
   
   @media -moz-pref("shyfox.force.native.controls"){
-    .titlebar-close   {appearance: -moz-window-button-close    !important;}
-    .titlebar-min     {appearance: -moz-window-button-minimize !important;}
-    .titlebar-max     {appearance: -moz-window-button-maximize !important;}
-    .titlebar-restore {appearance: -moz-window-button-restore  !important;}
+    :where(#main-window:not([mini-window])) {
+      .titlebar-close   {appearance: -moz-window-button-close    !important;}
+      .titlebar-min     {appearance: -moz-window-button-minimize !important;}
+      .titlebar-max     {appearance: -moz-window-button-maximize !important;}
+      .titlebar-restore {appearance: -moz-window-button-restore  !important;}
+    }
   }
-}
 
-/* if GTK buttons position is right */
-@media (-moz-gtk-csd-available){
+  /* if GTK buttons position is right */
   @media not (-moz-gtk-csd-reversed-placement){
     
-    .titlebar-buttonbox-container{padding-right: 4px}
+    :where(#main-window:not([mini-window])) {
+      .titlebar-buttonbox-container{padding-right: 4px}
+    }
     
-    /* style when not enough space - merged into window border */
-    #main-window:is([titlepreface*="​"][titlepreface*="‌"], [titlepreface*="‍"]):not([customizing]){
-      .titlebar-buttonbox-container{
-        opacity: calc(var(--hide-bar-opct) / 2 );
-        &:hover{opacity: 1};
-        right: 5px;
-      }
-      
-      .titlebar-button {margin: 0px !important;}
-      
-      @media not -moz-pref("shyfox.force.native.controls"){
+    /* style when not enough space - merged into window border (native controls) */
+    @media -moz-pref("shyfox.force.native.controls"){
+      #main-window[titlepreface*="\200b"][titlepreface*="\200c"]:not([customizing], [mini-window]){
         .titlebar-buttonbox-container{
-          top: 0px;
-          height: var(--margin);
-        }
-        
-        .titlebar-button .toolbarbutton-icon {border-radius: 0 !important;}
-      }
-      
-      @media -moz-pref("shyfox.force.native.controls"){
-        .titlebar-buttonbox-container{
+          opacity: calc(var(--hide-bar-opct) / 2);
+          &:hover{opacity: 1}
+          right: 5px;
           top: -6px;
           height: calc(var(--margin) + 6px);
         }
+
+        .titlebar-button {margin: 0px !important;}
       }
     }
 
     /* style when right toolbar is visible but navbar hidden - vertical orientation */
-    #main-window:not([titlepreface*="​"])[titlepreface*="‌"]:not([customizing]){
+    #main-window:not([titlepreface*="\200b"])[titlepreface*="\200c"]:not([customizing], [mini-window]){
       
       .titlebar-buttonbox{
         display: flex;
         flex-direction: column-reverse;
-        top: -6px;
 
-        & * {
-          margin-top: 3px !important;
-          margin-bottom: 3px !important;
+        & > .titlebar-button {
+          margin-block: 8px !important;
         }
       }
       
       --buttonbox-right-wdt: 0px !important;
       --buttonbox-right-hgt: calc(
-        35px
+        40px
         + var(--window-control-gtk-max-wdt)
         + var(--window-control-gtk-min-wdt)
       );
@@ -249,7 +234,6 @@ Styles when GTK window controls on left or system is MacOS
     --buttonbox-right-hgt: 0px;
    
     --buttonbox-left-wdt: var(--window-control-wdt);
-    --buttonbox-left-hgt: 35px;
     
     --nav-rgt-btnbx-margin: 0px;
     --nav-rgt-btnbx-button: 0px;
@@ -258,37 +242,31 @@ Styles when GTK window controls on left or system is MacOS
     --nav-lft-btnbx-button: var(--toolbar-button-wdt);
   }
   
-  .titlebar-buttonbox-container{padding-left: 3px}
-  
-  /* set position to left */
-  .titlebar-buttonbox-container{
-    left: 0px;
-    right: auto !important;
+  :where(#main-window:not([mini-window])) {
+    /* set position to left */
+    .titlebar-buttonbox-container{
+      padding-left: 3px;
+      left: 0px;
+      right: auto !important;
+    }
   }
   
-  /* style when not enough space - merged into window border */
-  #main-window:is([titlepreface*="᠎"][titlepreface*="‌"], [titlepreface*="‍"]):not([customizing]){
-    .titlebar-buttonbox-container{
-      opacity: calc(var(--hide-bar-opct) / 2 );
-      &:hover{opacity: 1};
-      left: 5px;
-    }
-
-    .titlebar-button {margin: 0px !important;}
-
-    @media not -moz-pref("shyfox.force.native.controls"){
+  /* style when not enough space - merged into window border (native controls) */
+  @media -moz-pref("shyfox.force.native.controls"){
+    #main-window[titlepreface*="\180e"][titlepreface*="\200c"]:not([customizing], [mini-window]){
       .titlebar-buttonbox-container{
-        top: 0px;
-        height: var(--margin);
+        opacity: calc(var(--hide-bar-opct) / 2);
+        &:hover{opacity: 1}
+        left: 5px;
       }
 
-      .titlebar-button .toolbarbutton-icon {border-radius: 0 !important;}
-    }
+      .titlebar-button {margin: 0px !important;}
 
-    @media -moz-pref("shyfox.force.native.controls"){
-      .titlebar-buttonbox-container{
-        top: -6px;
-        height: calc(var(--margin) + 6px);
+      @media (-moz-gtk-csd-available){
+        .titlebar-buttonbox-container{
+          top: -6px;
+          height: calc(var(--margin) + 6px);
+        }
       }
     }
   }

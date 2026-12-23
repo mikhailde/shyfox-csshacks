@@ -3,7 +3,6 @@
    ========================================================================== */
 
 /* 1. MrOtherGuy/firefox-csshacks base modules */
-@import url("chrome/urlbar_centered_text.css");
 @import url("chrome/adjustable_ui_rounding.css");
 @import url("chrome/rounded_menupopups.css");
 @import url("chrome/compact_proton.css");
@@ -35,8 +34,8 @@
   --tb-col: var(--arrowpanel-background, var(--toolbar-bgcolor, -moz-dialog)) !important;
   --bt-col: var(--toolbarbutton-icon-fill, var(--lwt-text-color, var(--toolbar-color, -moz-dialogtext))) !important;
   --pp-col: var(--arrowpanel-background, var(--tb-col)) !important;
-  --uc-ui-shared-border-radius: var(--rounding) !important;
-  --uc-menupopup-border-radius: var(--big-rounding) !important;
+  --uc-ui-shared-border-radius: var(--rounding);
+  --uc-menupopup-border-radius: var(--big-rounding);
 }
 
 :root:not([lwtheme]) {
@@ -48,21 +47,26 @@
 }
 
 /* --- 3.2 Firefox 161 Sidebar DOM & Header --- */
-#sidebar-container,
-#sidebar-launcher-splitter {
-  display: none !important;
-}
+:where(#main-window:not([chromehidden~="toolbar"], [mini-window])) {
+  #sidebar-container,
+  #sidebar-launcher-splitter {
+    display: none !important;
+  }
 
-.sidebar-browser-stack {
-  display: flex !important;
-  flex: 1 !important;
-  background: transparent !important;
-}
+  .sidebar-browser-stack {
+    display: flex !important;
+    flex: 1 !important;
+    background: transparent !important;
+  }
 
-#sidebar {
-  width: 100% !important;
-  height: 100% !important;
-  border-radius: var(--big-rounding) !important;
+  #sidebar {
+    flex: 1 !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    border-radius: var(--big-rounding) !important;
+  }
 }
 
 #main-window:not([customizing]):has(
@@ -72,19 +76,24 @@
 }
 
 /* --- 3.3 Window Controls Placement in #TabsToolbar & Windows Jitter Fix --- */
-#nav-bar > .titlebar-buttonbox-container {
-  display: none !important;
+/* Keep inside :where() so shy-controls.css hide rules win by specificity */
+:where(#main-window:not([chromehidden~="toolbar"], [mini-window])) {
+  #nav-bar > .titlebar-buttonbox-container,
+  #toolbar-menubar > .titlebar-buttonbox-container {
+    display: none !important;
+  }
+
+  #TabsToolbar > .titlebar-buttonbox-container {
+    display: flex !important;
+    visibility: visible !important;
+    z-index: 4 !important;
+  }
 }
 
-#TabsToolbar > .titlebar-buttonbox-container {
-  display: flex !important;
-  z-index: 4 !important;
-}
-
-#main-window:not([customizing]) {
-  &[titlepreface*="​"] #TabsToolbar,
-  &[titlepreface*="‌"] #nav-bar,
-  &[titlepreface*="᠎"] :is(#sidebar-box, #PersonalToolbar) {
+#main-window:not([customizing], [mini-window]) {
+  &[titlepreface*="\200b"] #TabsToolbar,
+  &[titlepreface*="\200c"] #nav-bar,
+  &[titlepreface*="\180e"] :is(#sidebar-box, #PersonalToolbar) {
     &, &::before, &::after, * {
       -moz-window-dragging: no-drag !important;
     }
@@ -92,16 +101,11 @@
 }
 
 /* --- 3.4 Firefox 161 Top-Layer Popover API & Floating Search --- */
-#main-window:is([titlepreface*="‌"], [titlepreface*="‍"]):not([customizing]) {
+#main-window:is([titlepreface*="\200c"], [titlepreface*="\200d"]):not([customizing], [mini-window]) {
   #urlbar {
-    visibility: visible !important;
     opacity: 0 !important;
     pointer-events: none !important;
     transition: opacity var(--trans-dur) ease-out !important;
-  }
-
-  #urlbar-container::before {
-    display: none !important;
   }
 
   #nav-bar-customization-target::after {
@@ -110,7 +114,6 @@
     top: calc(var(--margin) * -1 - 6px);
     inset-inline: 0;
     height: calc(var(--margin) + 6px);
-    background: transparent;
     -moz-window-dragging: no-drag !important;
     z-index: 10;
   }
@@ -119,6 +122,7 @@
   &:has(
     #nav-bar-customization-target [open]:not(#unified-extensions-button, #firefox-view-button),
     #nav-bar-overflow-button[open],
+    #nav-bar-customization-target #searchbar:focus-within,
     #urlbar:focus-within
   ) {
     #nav-bar {
@@ -130,49 +134,52 @@
       #nav-bar-overflow-button { opacity: 1 !important; }
       #nav-bar-customization-target > *[disabled] { opacity: 0.5 !important; }
       &::before { opacity: 0 !important; }
+      &::after { opacity: 0.1; }
     }
 
     #urlbar {
-      visibility: visible !important;
       opacity: 1 !important;
       pointer-events: auto !important;
     }
   }
 }
 
-#main-window:not([customizing]):not(:is([titlepreface*="‌"], [titlepreface*="‍"])) #urlbar:not(:is(:focus-within, [open], :hover)) #urlbar-background {
+#main-window:not([customizing], [chromehidden~="toolbar"], [mini-window], [titlepreface*="\200c"], [titlepreface*="\200d"]) #urlbar:not(:focus-within, [open], :hover) #urlbar-background {
   background-color: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
 }
 
 @media not -moz-pref("shyfox.disable.floating.search") {
-  #urlbar[open] {
-    margin: 0 !important;
-    inset: 20vh 18vw auto 18vw !important;
-    width: 64vw !important;
-  }
-  #urlbar[open]::before {
-    top: -20vh !important;
-    left: -18vw !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    border-radius: 0 !important;
+  :where(#main-window:not([mini-window])) {
+    #urlbar[open] {
+      margin: 0 !important;
+      inset: 20vh 18vw auto 18vw !important;
+    }
+    #urlbar[open]::before {
+      top: -20vh !important;
+      left: -18vw !important;
+    }
   }
 }
 
 /* --- 3.5 Content Frame, 4-Sided Border & Backdrop --- */
-#tabbrowser-tabbox {
-  border: none !important;
-}
+:where(#main-window:not([chromehidden~="toolbar"], [mini-window])) {
+  #browser #tabbrowser-tabbox {
+    transition-property: margin !important;
+  }
 
-#tabbrowser-tabpanels::after {
-  content: none !important;
+  #browser,
+  .browserContainer:not(.responsive-mode),
+  .browserContainer:not(.responsive-mode) > .browserStack {
+    background-color: var(--bg-col) !important;
+  }
 }
 
 #main-window:not(
   [inDOMFullscreen],
   [chromehidden~="toolbar"],
+  [mini-window],
   [titlepreface*="\200c"][inFullscreen],
   [titlepreface*="\180e"][titlepreface*="\200b"][inFullscreen],
   [titlepreface*="\200d"]:is([sizemode="maximized"], [inFullscreen], [gtktiledwindow="true"])
@@ -182,11 +189,11 @@
   border: 1px solid var(--chrome-content-separator-color) !important;
 }
 
-#main-window[privatebrowsingmode="temporary"]:not([chromehidden~="toolbar"]) .browserContainer {
+#main-window[privatebrowsingmode="temporary"]:not([chromehidden~="toolbar"], [mini-window]) #tabbrowser-tabpanels .browserContainer {
   border-color: var(--private-col) !important;
 }
 
-#main-window:is(
+#main-window:not([mini-window]):is(
   [titlepreface*="\200c"][inFullscreen],
   [titlepreface*="\180e"][titlepreface*="\200b"][inFullscreen],
   [titlepreface*="\200d"]:is([sizemode="maximized"], [inFullscreen], [gtktiledwindow="true"])
@@ -195,32 +202,25 @@
   border-radius: 0 !important;
 }
 
-#browser #tabbrowser-tabbox {
-  transition-property: margin !important;
-}
-
-#browser,
-.browserContainer:not(.responsive-mode),
-.browserContainer:not(.responsive-mode) > .browserStack {
-  background-color: var(--bg-col) !important;
-}
-
 /* --- 3.6 Bookmarks Collapse & Navbar/Sidebar Spacing --- */
-#PersonalToolbar:is([collapsed="true"], [collapsed=""]) {
-  display: none !important;
+:where(#main-window:not([chromehidden~="toolbar"], [mini-window])) {
+  #PersonalToolbar:is([collapsed="true"], [collapsed=""]) {
+    display: none !important;
+  }
 }
 
-#main-window[titlepreface*="᠎"][titlepreface*="‌"]:not([customizing]):has(
+#main-window[titlepreface*="\180e"][titlepreface*="\200c"]:not([customizing], [mini-window], [titlepreface*="\200d"]):has(
   #sidebar-box:hover,
   #sidebar-box:focus-within,
   #PersonalToolbar:hover,
-  #PersonalToolbar *:not(#firefox-view-button)[open]
+  #PersonalToolbar *:not(#firefox-view-button)[open],
+  #sidebar-switcher-target[aria-expanded="true"]
 ) #nav-bar {
   left: max(
     calc((100vw - var(--navbar-real-wdt) + var(--left-margin) - var(--right-margin)) / 2),
     calc(var(--left-margin) + var(--sdbr-wdt) + var(--margin) * 2)
   ) !important;
-  max-width: calc(100vw - var(--sdbr-wdt) - var(--margin) * 3 - var(--right-margin)) !important;
+  max-width: calc(100vw - var(--left-margin) - var(--sdbr-wdt) - var(--margin) * 3 - var(--right-margin)) !important;
 }
 
 /* --- 3.7 Menu Icon Fixes --- */
@@ -245,8 +245,6 @@
 }
 
 #appMenu-fxa-status2[fxastatus] > #appMenu-fxa-label2::before {
-  background-size: cover;
-  border-radius: 50%;
   margin-inline: 0 14px !important;
 }
 
@@ -256,13 +254,34 @@
   scale: 1.15;
 }
 
-#appMenu-create-profile-button {
-  list-style-image: url("chrome://browser/skin/fxa/avatar-empty.svg");
+:is(#appMenu-empty-profiles-button, #appMenu-create-profile-button) {
+  list-style-image: url("chrome://global/skin/icons/users.svg");
 }
 
 /* --- 3.8 Clean Panel Hide Transitions & Nova/Revamp Border Stripping --- */
-#navigator-toolbox {
-  border-bottom: none !important;
+:where(#main-window:not([chromehidden~="toolbar"], [mini-window])) {
+  #navigator-toolbox {
+    border-bottom: none !important;
+  }
+
+  #sidebar-box,
+  #PersonalToolbar,
+  #nav-bar,
+  #TabsToolbar {
+    border: 0px solid transparent !important;
+    outline: 0px solid transparent !important;
+    box-shadow: none !important;
+    transition-property: left, right, top, bottom, margin, opacity, transform, background-color !important;
+  }
+
+  #nav-bar {
+    transition-property: left, right, top, bottom, margin, width, max-width, opacity, transform, background-color !important;
+  }
+
+  #sidebar-box,
+  #PersonalToolbar {
+    padding: 0 !important;
+  }
 }
 
 #main-window:has(#sidebar-box:not([hidden])[sidebarcommand*="_3c078156-979c-498b-8990-85f7987dd929_-sidebar-action"]) #sidebar {
@@ -270,47 +289,26 @@
   box-shadow: none !important;
 }
 
-#sidebar-box,
-#PersonalToolbar,
-#nav-bar,
-#TabsToolbar {
-  border: 0px solid transparent !important;
-  outline: 0px solid transparent !important;
-  box-shadow: none !important;
-  transition-property: left, right, top, bottom, margin, opacity, transform !important;
-}
-
-#sidebar-box,
-#PersonalToolbar {
-  padding: 0 !important;
-}
-
-/* --- 3.9 Window Controls Hiding & 3-Dot Pop-Out Capsule --- */
-#main-window:is([sizemode="fullscreen"], [titlepreface*="‍"]:not([customizing])) #TabsToolbar > .titlebar-buttonbox-container {
-  display: none !important;
-}
-@media -moz-pref("shyfox.remove.window.controls") {
-  #TabsToolbar > .titlebar-buttonbox-container {
-    display: none !important;
-  }
-}
-
+/* --- 3.9 3-Dot Pop-Out Capsule & GTK Control Sizing --- */
 @media not -moz-pref("shyfox.force.native.controls") {
-  .titlebar-close { fill-opacity: 1 !important; }
-  .titlebar-button > .toolbarbutton-icon {
-    width: 22px !important;
-    height: 22px !important;
+  @media (-moz-gtk-csd-available) {
+    :where(#main-window:not([chromehidden~="toolbar"], [mini-window])) {
+      .titlebar-close { fill-opacity: 1 !important; }
+      .titlebar-button > .toolbarbutton-icon {
+        width: 22px !important;
+        height: 22px !important;
+      }
+    }
   }
 
   @media (-moz-gtk-csd-available) and (not (-moz-gtk-csd-reversed-placement)) {
-    #main-window[titlepreface*="​"][titlepreface*="‌"]:not([customizing], [titlepreface*="‍"]) {
+    #main-window[titlepreface*="\200b"][titlepreface*="\200c"]:not([customizing], [mini-window], [titlepreface*="\200d"]) {
       #TabsToolbar > .titlebar-buttonbox-container {
         top: 0px !important;
         right: 14px !important;
         width: 52px !important;
         height: var(--margin) !important;
         padding: 0 !important;
-        opacity: 1 !important;
         overflow: visible !important;
         transition: none !important;
         --dot-col: color-mix(in srgb, var(--bt-col) calc(var(--hide-bar-opct) * 100%), transparent);
@@ -320,7 +318,6 @@
           radial-gradient(circle 2.5px at 41px 50%, var(--dot-col) 85%, transparent 100%) !important;
         background-repeat: no-repeat !important;
       }
-      #TabsToolbar > .titlebar-buttonbox-container::after { content: none !important; }
       #TabsToolbar > .titlebar-buttonbox-container:hover { background-image: none !important; }
       #TabsToolbar > .titlebar-buttonbox-container:hover .titlebar-buttonbox {
         opacity: 1 !important;
@@ -336,7 +333,6 @@
         transform: translateY(-10px) scale(0.96) !important;
         transform-origin: top right !important;
         transition: var(--transition) !important;
-        -moz-window-dragging: no-drag !important;
         background-color: var(--tb-col) !important;
         border: var(--outline) !important;
         outline: var(--shadow) !important;
@@ -351,31 +347,25 @@
         top: calc(var(--margin) * -1);
         inset-inline: 0;
         height: var(--margin);
-        background: transparent;
       }
       .titlebar-button {
         margin-inline: 3px !important;
-        padding: 0 !important;
         height: 28px !important;
-        -moz-window-dragging: no-drag !important;
-      }
-      .titlebar-button > .toolbarbutton-icon {
-        border-radius: 100% !important;
       }
     }
   }
 
   @media (-moz-gtk-csd-reversed-placement), (-moz-platform: macos) {
-    #main-window[titlepreface*="᠎"][titlepreface*="‌"]:not([customizing], [titlepreface*="‍"]) {
+    #main-window[titlepreface*="\180e"][titlepreface*="\200c"]:not([customizing], [mini-window], [titlepreface*="\200d"]) {
       #TabsToolbar > .titlebar-buttonbox-container {
         top: 0px !important;
         left: 14px !important;
         width: 52px !important;
         height: var(--margin) !important;
         padding: 0 !important;
-        opacity: 1 !important;
         overflow: visible !important;
         transition: none !important;
+        &, * { -moz-window-dragging: no-drag !important; }
         --dot-col: color-mix(in srgb, var(--bt-col) calc(var(--hide-bar-opct) * 100%), transparent);
         background-image:
           radial-gradient(circle 2.5px at 11px 50%, var(--dot-col) 85%, transparent 100%),
@@ -383,7 +373,6 @@
           radial-gradient(circle 2.5px at 41px 50%, var(--dot-col) 85%, transparent 100%) !important;
         background-repeat: no-repeat !important;
       }
-      #TabsToolbar > .titlebar-buttonbox-container::after { content: none !important; }
       #TabsToolbar > .titlebar-buttonbox-container:hover { background-image: none !important; }
       #TabsToolbar > .titlebar-buttonbox-container:hover .titlebar-buttonbox {
         opacity: 1 !important;
@@ -399,7 +388,6 @@
         transform: translateY(-10px) scale(0.96) !important;
         transform-origin: top left !important;
         transition: var(--transition) !important;
-        -moz-window-dragging: no-drag !important;
         background-color: var(--tb-col) !important;
         border: var(--outline) !important;
         outline: var(--shadow) !important;
@@ -414,16 +402,11 @@
         top: calc(var(--margin) * -1);
         inset-inline: 0;
         height: var(--margin);
-        background: transparent;
       }
       .titlebar-button {
         margin-inline: 3px !important;
         padding: 0 !important;
         height: 28px !important;
-        -moz-window-dragging: no-drag !important;
-      }
-      .titlebar-button > .toolbarbutton-icon {
-        border-radius: 100% !important;
       }
     }
   }
