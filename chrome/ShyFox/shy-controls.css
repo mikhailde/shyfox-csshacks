@@ -14,8 +14,11 @@ Styles for Min Max Close buttons
     overflow: clip !important;
 
   
-    transition: var(--transition) !important;
-    & *{transition: var(--transition) !important;}
+    transition: opacity var(--trans-dur) ease-out !important;
+    & *{
+      transition: var(--transition) !important;
+      transition-property: opacity, background-color, fill, color !important;
+    }
   
     /* set position to right */
     right: 0px;
@@ -103,7 +106,7 @@ Styles for Min Max Close buttons
   
   /* style when right toolbar is visible but navbar hidden - vertical orientation */
   #main-window[titlepreface*="\200c"]:not([titlepreface*="\200b"], [customizing], [mini-window]){
-    .titlebar-buttonbox-container{height: var(--window-control-wdt)}
+    .titlebar-buttonbox-container{height: var(--buttonbox-right-hgt)}
     .titlebar-buttonbox{
       display: flex;
       flex-direction: column-reverse;
@@ -112,7 +115,7 @@ Styles for Min Max Close buttons
     .titlebar-button{flex: 1}
 
     --buttonbox-right-wdt: 0px;
-    --buttonbox-right-hgt: var(--window-control-wdt);
+    --buttonbox-right-hgt: calc(var(--toolbar-item-hgt) * 3);
   }
 }
 
