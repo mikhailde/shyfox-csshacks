@@ -44,7 +44,7 @@ On fresh Linux installs (Firefox 147+), use `~/.config/mozilla/firefox/<PROFILE>
 
 ### 3. Sidebery
 
-Open Sidebery with `Ctrl + B` and import `sidebery-settings.json` under Settings -> Help -> Import.
+Open Sidebery with `Ctrl + B` and import `sidebery-settings.json` under Settings -> Help -> Import. Sidebery preserves existing panels on import and places them before `Search` (so you can remove the default `Tabs` panel via right-click -> Remove panel, or customize the imported panels).
 
 ### 4. Userchrome Toggle Extended
 

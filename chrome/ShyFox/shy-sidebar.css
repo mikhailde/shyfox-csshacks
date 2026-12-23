@@ -128,7 +128,7 @@ Styles for sidebar
 /* activate style when sidebar hidden or clean mode enabled (and not in customizing page) */
 #main-window:is([titlepreface*="\180e"], [titlepreface*="\200d"]):not([customizing], [mini-window]){
   
-  /* styles for both sidebar and bookmaarks toolbar */
+  /* styles for both sidebar and bookmarks toolbar */
   #sidebar-box,
   #PersonalToolbar
   {
@@ -157,7 +157,6 @@ Styles for sidebar
     
     /* make all panel content invisible (it will visible when hover) */
     & > * {
-      transition: var(--transition) !important;
       opacity: 0;
     }
   }
@@ -183,7 +182,7 @@ Styles for sidebar
     &::after{
       content: "";
       position: absolute;
-      transition: var(--transition);
+      transition: opacity var(--trans-dur) ease-out var(--trans-dur);
       
       left: calc(
         100% 
@@ -204,6 +203,7 @@ Styles for sidebar
       border-radius: var(--rounding);
       background-color: var(--bt-col);
       opacity: var(--hide-bar-opct);
+      @starting-style {opacity: 0;}
     }
   }
   
@@ -212,14 +212,11 @@ Styles for sidebar
   #PersonalToolbar{
     top: calc(var(--top-margin) + var(--margin));
     margin-left: 0px !important;
-    overflow: visible !important;
-
-    padding-inline: 2px !important;
     
     /* hover target between sidebar and bookmarks toolbar */
     &::after{
       content: "";
-      z-index: 1;
+      z-index: -1;
       position: absolute;
       
       background-color: var(--debug-col);
@@ -251,7 +248,7 @@ Styles for sidebar
       border: var(--outline) !important;
       outline: var(--shadow) !important;
             
-      &::after{opacity: 0}
+      &::after{opacity: 0; transition-delay: 0s;}
       
       & > * {opacity: var(--dyn-opct);}
     }

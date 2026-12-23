@@ -25,94 +25,79 @@ Tab bar has been transformed into vertical toolbar on the right side of the wind
   /* styles for tabs toolbar and buttons */
   #TabsToolbar,
   #PanelUI-menu-button,
-  #unified-extensions-button 
+  #unified-extensions-button
   {
-    position: fixed; 
+    --toolbarbutton-padding-inner: 6px !important;
+    position: fixed;
     z-index: 1 !important;
-  
+
     width: var(--toolbar-button-wdt);
     right: 0px;
-  
+
     transition: var(--transition) !important;
+    transition-property: left, right, bottom, margin, opacity, transform, background-color !important;
   }
 
   /* styles for menu button */
   #PanelUI-menu-button{
     top: 2px;
-  
-    padding-right: 3px !important;
-    min-height: var(--toolbar-item-hgt) !important;
-    min-width: var(--toolbar-button-wdt) !important;
-  
-    /* fit button size to other buttons in toolbar */
-    .toolbarbutton-badge-stack{
-      padding: calc((var(--tab-min-height) - 16px) / 2) !important;
-    }
+    padding: 3px !important;
   }
 
   /* styles for extensions button */
   #unified-extensions-button{
-    top: var(--toolbar-item-hgt);
-  
-    /* fit button size to other buttons in toolbar */
-    & > .toolbarbutton-icon {
-      width: var(--toolbar-button-wdt) !important;
-      height: var(--toolbar-item-hgt) !important;
-      scale: 0.88;
-      padding: 10.5px !important;
-      border-radius: calc(var(--rounding) * 1.136363636) !important;
-    }
+    top: 36px;
+    padding: 3px !important;
   }
 
   /* styles for tabs toolbar */
   #TabsToolbar{
     top: 2px;
+    bottom: 2px;
     background-color: transparent !important;
-    padding-top: calc(var(--toolbar-item-hgt) * 2 + 3px) !important;
+    padding-inline: 0 !important;
+    padding-top: 68px !important;
   }
 
   /* vertical tabs toolbar orientation */
   #TabsToolbar-customization-target{
-    position: relative;
     opacity: var(--dyn-opct);
-  
+
     right: 0;
-    min-height: calc(100vh - var(--toolbar-item-hgt) * 2 - 7px - var(--buttonbox-right-hgt));
-    transition: min-height var(--trans-dur) ease-out;
-  
+    height: 100%;
+
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
+    align-items: center !important;
     width: var(--toolbar-button-wdt) !important;
-  
-    & > * {padding: 3px !important;}
-  
+
+    & > * {padding: 3px !important; margin-inline: 0 !important;}
+
     /* bookmarks inside toolbar */
     #PlacesToolbar {width: 40px !important;}
 
     toolbarspring {max-height: 100vh;}
-  
+
     /* searchbar inside toolbar */
     --searchbar-hgt: 170px;
     #search-container{
-      margin-inline: 0px !important;
       margin-block: 2px !important;
       padding: 0 5px !important;
-    
-      min-width: var(--toolbar-button-wdt) !important;
+
       width: var(--toolbar-button-wdt) !important;
       min-height: var(--toolbar-item-hgt) !important;
       max-height: var(--searchbar-hgt) !important;
-    
+
       #searchbar {height: var(--searchbar-hgt) !important;}
-    
+
       .searchbar-search-button, .search-go-container {position: absolute}
       .searchbar-search-button {margin-top: 5px !important;}
       .search-go-container {
         margin-top: calc(var(--searchbar-hgt) - 33px ) !important;
-        margin-left: 1.48px !important; 
+        margin-left: 1.48px !important;
       }
-    
+
       .searchbar-textbox{
         writing-mode: vertical-rl;
         text-orientation: mixed;
@@ -125,7 +110,7 @@ Tab bar has been transformed into vertical toolbar on the right side of the wind
 }
 
 /* space for window controls */
-#main-window:not([titlepreface*="\200b"], [chromehidden~="toolbar"], [mini-window]){
+#main-window:not([mini-window]){
   #TabsToolbar,
   #PanelUI-menu-button,
   #unified-extensions-button
@@ -134,7 +119,7 @@ Tab bar has been transformed into vertical toolbar on the right side of the wind
   }
 }
 
-/* 
+/*
 
 --- TOOLBAR HIDDEN ----------------------------------------------------------------------------------------------------------------------------------
 
@@ -142,85 +127,89 @@ Tab bar has been transformed into vertical toolbar on the right side of the wind
 
 /* activate style when toolbar hidden or clean mode enabled (and not in customizing page) */
 #main-window:is([titlepreface*="\200b"], [titlepreface*="\200d"]):not([customizing], [mini-window]){
-  
+
   /* styles for tabs toolbar and buttons */
   #TabsToolbar,
   #PanelUI-menu-button,
   #unified-extensions-button
   {
-    top: calc(
-      var(--margin) 
-      + var(--top-margin)
-    );
-    
     right: calc(
-      var(--right-margin) 
-      + var(--panel-hide-ldg) 
+      var(--right-margin)
+      + var(--panel-hide-ldg)
       - var(--toolbar-button-wdt)
     );
-    
+
     z-index: 3 !important;
+    transition-property: left, right, top, bottom, margin, opacity, transform, background-color !important;
+    transition-duration: var(--trans-dur), var(--trans-dur), 1ms, 1ms, var(--trans-dur), var(--trans-dur), var(--trans-dur), var(--trans-dur) !important;
+    transition-delay: 0s, 0s, var(--trans-dur), var(--trans-dur), 0s, 0s, 0s, 0s !important;
+    transition-behavior: normal, normal, normal, allow-discrete, normal, normal, normal, normal !important;
   }
-  
+
+  #TabsToolbar,
+  #PanelUI-menu-button {
+    top: calc(var(--margin) + var(--top-margin) - var(--buttonbox-right-hgt));
+  }
+
+  #unified-extensions-button {
+    top: calc(var(--margin) + var(--top-margin) + 34px - var(--buttonbox-right-hgt));
+  }
+
   /* styles for tabs toolbar */
   #TabsToolbar{
-    top: calc(
-      var(--margin) 
-      + var(--top-margin)
-      - 3px
-    );
+    bottom: auto;
 
     border-radius: var(--big-rounding);
-    
+
     /* hover target (invisible box between window edge and panel) */
     &::before{
       content: "";
       position: absolute;
       z-index: -1;
       background-color: var(--debug-col);
-      
+
       width: 500%;
       height: 100%;
       left: 0px;
       top: 0px;
     }
-    
+
     /* indication bar (line on window edge) */
     &::after{
       content: "";
       position: absolute;
       transition: opacity var(--trans-dur) ease-out var(--trans-dur);
-      
+
       right: calc(
-        100% 
-        - var(--panel-hide-ldg) 
-        - var(--margin) 
+        100%
+        - var(--panel-hide-ldg)
+        - var(--margin)
         + var(--hide-bar-padding)
       );
       width: calc(var(--margin) - var(--hide-bar-padding) * 2);
       height: calc(100% - var(--hide-bar-wdt-pad));
       top: calc(var(--hide-bar-wdt-pad) / 2);
-      
+
       border-radius: var(--rounding);
       background-color: var(--bt-col);
       opacity: var(--hide-bar-opct);
       @starting-style {opacity: 0;}
     }
   }
-  
+
   /* make all panel content invisible (it will visible when hover) */
   :is(#PanelUI-menu-button, #unified-extensions-button) > *,
   #TabsToolbar-customization-target > *:not(#tabbrowser-tabs, toolbarspring) {
     transition: var(--transition) !important;
     opacity: 0;
   }
-  
+
   #TabsToolbar-customization-target{
     /* make the toolbar height dynamic */
-    padding-bottom: 3px !important;
-    min-height: 0px;
-    transition: min-height 1ms var(--trans-dur) !important;
-    
+    height: auto;
+    transition: height 1ms allow-discrete var(--trans-dur) !important;
+    margin-inline: auto !important;
+
     /* styled spacer */
     toolbarspring{
       opacity: 0;
@@ -231,19 +220,15 @@ Tab bar has been transformed into vertical toolbar on the right side of the wind
       scale: 0.75;
       transition: opacity var(--trans-dur) ease-out, max-height 1ms var(--trans-dur), padding 1ms var(--trans-dur), background-color 1ms var(--trans-dur) !important;
     }
-    
+
     /* limit toolbar items width */
-    & > toolbarbutton {margin-left: 1px !important;}
     & > *:not(#tabbrowser-tabs) {max-width: var(--toolbar-button-wdt) !important;}
   }
-  
-  /* styles for extensions button */
-  #unified-extensions-button {margin-top: var(--toolbar-item-hgt) !important;}
 
   /* show toolbar on hover or focus (if not in clean mode) */
   &:not([titlepreface*="\200d"]):has(#TabsToolbar:hover):not(:has(#TabsToolbar .titlebar-buttonbox-container:hover)),
   &:not([titlepreface*="\200d"]):has(
-    #TabsToolbar-customization-target *:not(#firefox-view-button, tab)[open],
+    #TabsToolbar-customization-target *:not(#firefox-view-button)[open],
     #TabsToolbar-customization-target #searchbar:focus-within,
     #PanelUI-menu-button[open],
     #PanelUI-menu-button:hover,
@@ -255,28 +240,34 @@ Tab bar has been transformed into vertical toolbar on the right side of the wind
     #unified-extensions-button
     {
       right: calc(var(--right-margin) + var(--margin));
-      
-      & > *:not(.titlebar-buttonbox-container), #TabsToolbar-customization-target > *:not([disabled]) {opacity: 1 !important;}
-      #TabsToolbar-customization-target > *[disabled] {opacity: 0.5 !important;}
+      transition-duration: var(--trans-dur), var(--trans-dur), var(--trans-dur), 1ms, var(--trans-dur), var(--trans-dur), var(--trans-dur), var(--trans-dur) !important;
+      transition-delay: 0s, 0s, 0s, var(--trans-dur), 0s, 0s, 0s, 0s !important;
+
+      & > *:not(.titlebar-buttonbox-container) {opacity: 1 !important;}
     }
     #TabsToolbar{
+      box-sizing: border-box !important;
       width: calc(var(--toolbar-button-wdt) + 4px) !important;
-      padding-right: 0px !important;
-      
+
+      #TabsToolbar-customization-target > * {
+        &:not([disabled]) {opacity: 1 !important;}
+        &[disabled] {opacity: 0.5 !important;}
+      }
+
       background-color: var(--tb-col) !important;
-      
+
       border: var(--outline) !important;
       outline: var(--shadow) !important;
-      
+
       &::after{opacity: 0; transition-delay: 0s;}
     }
-    
+
     #PanelUI-menu-button,
     #unified-extensions-button{
       margin-right: 2px !important;
     }
   }
-  
+
   /* downloads progress indicator bar */
   &:has(#downloads-button[progress="true"]){
     #TabsToolbar::after{
@@ -297,30 +288,33 @@ Tab bar has been transformed into vertical toolbar on the right side of the wind
 
 #main-window[customizing]{
   #TabsToolbar{
-    min-width: 0px !important;
     top: 50px !important;
     bottom: 10px !important;
     right: 10px !important;
-        
+
     border-radius: var(--big-rounding) !important;
-    
+
     background-color: var(--bg-col) !important;
   }
-  
+
   #PanelUI-menu-button{
     top: 50px !important;
     right: 10px !important;
   }
-  
+
   #TabsToolbar-customization-target {
     position: absolute;
-    top: 80px;
+    top: 68px;
     bottom: 0;
-    min-height: 0 !important;
+    height: auto;
   }
 
   #TabsToolbar-customization-target toolbarpaletteitem {
-    width: 46px !important;
+    width: var(--toolbar-button-wdt) !important;
+    display: flex !important;
+    justify-content: center !important;
+
+    > * {margin-inline: 0 !important;}
 
     &:not([notransition]) {
       transition: border-block-width var(--drag-drop-transition-duration) ease;
@@ -340,9 +334,9 @@ Tab bar has been transformed into vertical toolbar on the right side of the wind
   }
   #wrapper-search-container {max-height: var(--searchbar-hgt) !important;}
   #wrapper-unified-extensions-button {opacity: 1 !important;}
-  
+
   #unified-extensions-button{
-    top: 90px !important;
+    top: 84px !important;
     right: 10px !important;
     .toolbarbutton-icon {opacity: 0.5 !important;}
   }
